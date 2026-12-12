@@ -1,11 +1,11 @@
-import React, { useContext, useState } from 'react';
+import React, { useContext, useState, useEffect, useRef } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { AuthContext } from '../context/AuthContext';
 import { CategoryContext } from '../context/CategoryContext';
 import { NotificationContext } from '../context/NotificationContext';
-import { 
+import {
   PenSquare, User, LogOut,
-  Bell, Shield, ChevronDown, CheckCheck, Sparkles, Search, Menu, X 
+  Bell, Shield, ChevronDown, CheckCheck, Sparkles, Search
 } from 'lucide-react';
 import { SpeedMonogram } from './SpeedMonogram';
 
@@ -20,8 +20,60 @@ export const Navbar = ({ searchQuery, setSearchQuery }) => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [localSearch, setLocalSearch] = useState(searchQuery || '');
 
+  const headerRef = useRef(null);
+  const navContainerRef = useRef(null);
+
   const navigate = useNavigate();
   const location = useLocation();
+
+  useEffect(() => {
+    setLocalSearch(searchQuery || '');
+  }, [searchQuery]);
+
+  // Measure floating nav height -> --targo-nav-h so full-bleed Hero starts cleanly at y=0
+  useEffect(() => {
+    const el = headerRef.current;
+    if (!el || typeof ResizeObserver === 'undefined') return;
+    const syncNavHeight = () => {
+      document.documentElement.style.setProperty('--targo-nav-h', `${el.offsetHeight}px`);
+    };
+    syncNavHeight();
+    const ro = new ResizeObserver(syncNavHeight);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+
+  // Close popovers & mobile drawer on Escape, click outside, or desktop resize
+  useEffect(() => {
+    const onKeydown = (e) => {
+      if (e.key === 'Escape') {
+        setCatDropdownOpen(false);
+        setNotifDrawerOpen(false);
+        setUserDropdownOpen(false);
+        setMobileMenuOpen(false);
+      }
+    };
+    const onClickOutside = (e) => {
+      if (navContainerRef.current && !navContainerRef.current.contains(e.target)) {
+        setCatDropdownOpen(false);
+        setNotifDrawerOpen(false);
+        setUserDropdownOpen(false);
+        setMobileMenuOpen(false);
+      }
+    };
+    const mq = window.matchMedia('(min-width: 769px)');
+    const onMqChange = (ev) => {
+      if (ev.matches) setMobileMenuOpen(false);
+    };
+    document.addEventListener('keydown', onKeydown);
+    document.addEventListener('click', onClickOutside);
+    mq.addEventListener('change', onMqChange);
+    return () => {
+      document.removeEventListener('keydown', onKeydown);
+      document.removeEventListener('click', onClickOutside);
+      mq.removeEventListener('change', onMqChange);
+    };
+  }, []);
 
   const handleSearchSubmit = (e) => {
     e.preventDefault();
@@ -33,40 +85,50 @@ export const Navbar = ({ searchQuery, setSearchQuery }) => {
   };
 
   const isAdmin = user?.role === 'ROLE_ADMIN' || user?.email?.includes('admin');
+  const displayName = user?.name || user?.fullName || user?.username || 'Reader';
+  const avatarInitial = displayName.trim().charAt(0).toUpperCase() || 'K';
 
   return (
-    <nav className="blue-navbar sticky-nav">
-      <div className="nav-container">
-        
+    <div ref={navContainerRef}>
+      <a className="skip-link" href="#main">Skip to content</a>
+
+      <header className="targo-nav" ref={headerRef}>
         {/* LEFT: Brand Logo */}
-        <Link to="/" className="blue-brand-logo" onClick={() => { if (setSearchQuery) setSearchQuery(''); }}>
-          <div className="blue-logo-icon">
+        <Link
+          to="/"
+          className="targo-logo"
+          aria-label="Keryx — home"
+          onClick={() => { if (setSearchQuery) setSearchQuery(''); }}
+        >
+          <span className="targo-logo-badge">
             <SpeedMonogram size={20} />
-          </div>
-          <span className="blue-logo-text">Keryx<span className="logo-dot">.</span></span>
+          </span>
+          <span className="targo-logo-wordmark">
+            Keryx<span className="targo-logo-dot">.</span>
+          </span>
         </Link>
 
-        {/* CENTER: Navigation Links */}
-        <div className="nav-center-links">
-          <Link 
-            to="/" 
-            className={`nav-link-item ${location.pathname === '/' && !location.search ? 'active' : ''}`}
+        {/* CENTER: Primary Navigation Links */}
+        <nav className="targo-links" aria-label="Primary">
+          <Link
+            to="/"
+            className={`targo-nav-link ${location.pathname === '/' && !location.search ? 'active' : ''}`}
             onClick={() => { if (setSearchQuery) setSearchQuery(''); }}
           >
             Home
           </Link>
 
-          <Link 
-            to="/news" 
-            className={`nav-link-item ${location.pathname.startsWith('/news') ? 'active' : ''}`}
+          <Link
+            to="/news"
+            className={`targo-nav-link ${location.pathname.startsWith('/news') ? 'active' : ''}`}
           >
             News
           </Link>
 
-          {/* Categories Dropdown */}
           <div className="nav-dropdown-container">
             <button
-              className={`nav-link-item dropdown-toggle-btn ${location.pathname.startsWith('/category') ? 'active' : ''}`}
+              type="button"
+              className={`targo-nav-link ${location.pathname.startsWith('/category') || location.pathname.startsWith('/explore') ? 'active' : ''}`}
               onClick={() => {
                 setCatDropdownOpen(!catDropdownOpen);
                 setNotifDrawerOpen(false);
@@ -79,33 +141,33 @@ export const Navbar = ({ searchQuery, setSearchQuery }) => {
             </button>
 
             {catDropdownOpen && (
-              <div className="cat-dropdown-menu">
-                <div className="cat-dropdown-header">
-                  <span>Explore Channels & Topics</span>
-                  <Link 
-                    to="/explore" 
-                    onClick={() => setCatDropdownOpen(false)} 
-                    className="text-blue text-xs hover:underline font-semibold"
+              <div className="targo-popover targo-cat-popover">
+                <div className="targo-cat-popover-head">
+                  <span>Explore Channels &amp; Topics</span>
+                  <Link
+                    to="/explore"
+                    onClick={() => setCatDropdownOpen(false)}
+                    className="targo-cat-popover-link"
                   >
                     View All →
                   </Link>
                 </div>
-                <div className="cat-dropdown-grid">
+                <div className="targo-cat-popover-grid">
                   {categories.slice(0, 8).map((cat) => (
-                    <div key={cat.id} className="cat-dropdown-group">
+                    <div key={cat.id}>
                       <Link
                         to={`/category/${cat.slug}`}
-                        className="cat-group-title"
+                        className="targo-cat-group-title"
                         onClick={() => setCatDropdownOpen(false)}
                       >
                         {cat.name}
                       </Link>
-                      <div className="cat-sub-links">
+                      <div className="targo-cat-sub-links">
                         {(cat.subCategories || []).slice(0, 3).map((sub) => (
                           <Link
                             key={sub.id}
                             to={`/category/${cat.slug}/${sub.slug}`}
-                            className="cat-sub-link"
+                            className="targo-cat-sub-link"
                             onClick={() => setCatDropdownOpen(false)}
                           >
                             {sub.name}
@@ -119,24 +181,23 @@ export const Navbar = ({ searchQuery, setSearchQuery }) => {
             )}
           </div>
 
-          <Link 
-            to="/events" 
-            className={`nav-link-item ${location.pathname.startsWith('/events') ? 'active' : ''}`}
+          <Link
+            to="/events"
+            className={`targo-nav-link ${location.pathname.startsWith('/events') ? 'active' : ''}`}
           >
             Events
           </Link>
-        </div>
+        </nav>
 
         {/* RIGHT: Search, Notifications & Auth Actions */}
-        <div className="nav-right-actions">
-          
-          {/* Quick Search Input */}
-          <form onSubmit={handleSearchSubmit} className="nav-search-box hidden md:flex">
-            <Search size={14} className="nav-search-icon" />
+        <div className="targo-nav-right">
+          <form onSubmit={handleSearchSubmit} className="targo-nav-search">
+            <Search size={14} className="targo-nav-search-icon" />
             <input
               type="text"
-              className="nav-search-input"
+              className="targo-nav-search-input"
               placeholder="Search articles..."
+              aria-label="Search articles"
               value={localSearch}
               onChange={(e) => setLocalSearch(e.target.value)}
             />
@@ -144,17 +205,15 @@ export const Navbar = ({ searchQuery, setSearchQuery }) => {
 
           {isAuthenticated ? (
             <div className="logged-in-group">
-              
-              {/* Write Article Shortcut */}
-              <Link to="/write" className="btn btn-sm btn-outline hidden sm:inline-flex" title="Write a Story">
+              <Link to="/write" className="targo-contact-btn targo-contact-btn--primary targo-write-desktop" title="Write a Story">
                 <PenSquare size={14} />
                 <span>Write</span>
               </Link>
 
-              {/* Real-time Notifications Bell */}
               <div className="nav-dropdown-container">
                 <button
-                  className="nav-icon-btn"
+                  type="button"
+                  className="targo-icon-btn"
                   title="Real-time Notifications"
                   onClick={() => {
                     setNotifDrawerOpen(!notifDrawerOpen);
@@ -163,29 +222,36 @@ export const Navbar = ({ searchQuery, setSearchQuery }) => {
                   }}
                   aria-label="Notifications"
                 >
-                  <Bell size={18} />
+                  <Bell size={17} />
                   {unreadCount > 0 && (
                     <span className="notif-badge">{unreadCount}</span>
                   )}
                 </button>
 
                 {notifDrawerOpen && (
-                  <div className="notif-drawer">
-                    <div className="notif-drawer-header">
-                      <div className="notif-header-title">
-                        <Sparkles size={16} className="text-blue" />
-                        <span>Live Updates Feed</span>
-                      </div>
+                  <div className="targo-popover targo-notif-popover">
+                    <div className="targo-cat-popover-head" style={{ marginBottom: '10px', paddingBottom: '8px' }}>
+                      <span style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
+                        <Sparkles size={14} color="#0a6f8c" />
+                        Live Updates
+                      </span>
                       {unreadCount > 0 && (
-                        <button onClick={markAllRead} className="btn-text text-xs flex items-center gap-1 text-blue font-semibold hover:underline">
-                          <CheckCheck size={14} /> Mark read
+                        <button
+                          type="button"
+                          onClick={markAllRead}
+                          className="targo-cat-popover-link"
+                          style={{ background: 'none', border: 0, cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: '4px' }}
+                        >
+                          <CheckCheck size={13} /> Mark read
                         </button>
                       )}
                     </div>
 
                     <div className="notif-list">
                       {notifications.length === 0 ? (
-                        <p className="text-xs text-muted text-center py-4">No new updates right now.</p>
+                        <p className="targo-lead" style={{ fontSize: '13px', textAlign: 'center', padding: '14px 0' }}>
+                          No new updates right now.
+                        </p>
                       ) : (
                         notifications.map((n) => (
                           <Link
@@ -208,111 +274,122 @@ export const Navbar = ({ searchQuery, setSearchQuery }) => {
                 )}
               </div>
 
-              {/* User Profile Dropdown */}
               <div className="user-dropdown-container">
                 <button
-                  className="avatar-btn"
+                  type="button"
+                  className="targo-user-btn"
                   onClick={() => {
                     setUserDropdownOpen(!userDropdownOpen);
                     setCatDropdownOpen(false);
                     setNotifDrawerOpen(false);
                   }}
                   aria-label="User Menu"
+                  aria-expanded={userDropdownOpen}
                 >
-                  <img
-                    src={user?.avatarUrl || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=150&q=80'}
-                    alt={user?.name || 'User'}
-                    className="avatar-img"
-                    onError={(e) => {
-                      e.target.onerror = null;
-                      e.target.src = 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=150&q=80';
-                    }}
-                  />
+                  {user?.avatarUrl ? (
+                    <img
+                      src={user.avatarUrl}
+                      alt={displayName}
+                      className="targo-user-avatar"
+                      onError={(e) => {
+                        e.target.onerror = null;
+                        e.target.src = 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=150&q=80';
+                      }}
+                    />
+                  ) : (
+                    <span className="targo-user-avatar" aria-hidden="true">{avatarInitial}</span>
+                  )}
+                  <span className="targo-user-meta">
+                    <span className="targo-user-name">{displayName}</span>
+                    <span className="targo-user-role">{isAdmin ? 'Admin' : 'Author'}</span>
+                  </span>
                 </button>
 
                 {userDropdownOpen && (
-                  <div className="dropdown-menu">
-                    <div className="dropdown-header">
-                      <p className="user-name">{user?.name || 'Alex Rivera'}</p>
-                      <p className="user-email">{user?.email || 'alex@keryx.dev'}</p>
-                      <span className="badge badge-primary text-xs mt-1.5">{user?.role || 'ROLE_AUTHOR'}</span>
+                  <div className="targo-popover targo-account-menu">
+                    <div className="targo-account-menu-head">
+                      <p className="targo-user-name" style={{ maxWidth: 'none' }}>{displayName}</p>
+                      <p style={{ fontSize: '12px', color: '#3d4653', fontFamily: 'var(--font-main)', marginTop: '2px' }}>
+                        {user?.email || 'author@keryx.dev'}
+                      </p>
                     </div>
-                    <hr className="dropdown-divider" />
 
                     {isAdmin && (
                       <Link
                         to="/admin"
-                        className="dropdown-item text-blue font-semibold"
+                        className="targo-account-menu-item"
                         onClick={() => setUserDropdownOpen(false)}
                       >
-                        <Shield size={16} />
-                        <span>Admin Command Center</span>
+                        <Shield size={15} />
+                        <span>Admin Center</span>
                       </Link>
                     )}
 
                     <Link
                       to="/dashboard"
-                      className="dropdown-item"
+                      className="targo-account-menu-item"
                       onClick={() => setUserDropdownOpen(false)}
                     >
-                      <PenSquare size={16} />
+                      <PenSquare size={15} />
                       <span>Author Studio</span>
                     </Link>
 
                     <Link
                       to="/user"
-                      className="dropdown-item"
+                      className="targo-account-menu-item"
                       onClick={() => setUserDropdownOpen(false)}
                     >
-                      <User size={16} />
+                      <User size={15} />
                       <span>User Dashboard</span>
                     </Link>
 
-                    <hr className="dropdown-divider" />
-
                     <button
+                      type="button"
                       onClick={() => {
                         logout();
                         setUserDropdownOpen(false);
                         navigate('/');
                       }}
-                      className="dropdown-item logout-btn"
+                      className="targo-account-menu-item targo-account-menu-item--danger"
                     >
-                      <LogOut size={16} />
+                      <LogOut size={15} />
                       <span>Sign Out</span>
                     </button>
                   </div>
                 )}
               </div>
-
             </div>
           ) : (
-            <div className="auth-group">
-              <Link to="/login" className="nav-login-btn">
+            <div className="auth-group targo-nav-auth-desktop">
+              <Link to="/login" className="targo-nav-signin">
                 Sign In
               </Link>
-              <Link to="/register" className="nav-register-btn">
+              <Link to="/register" className="targo-contact-btn targo-contact-btn--primary">
                 Get Started
               </Link>
             </div>
           )}
 
-          {/* Mobile Menu Toggle Button */}
-          <button 
-            className="nav-icon-btn md:hidden"
+          {/* Mobile Burger Button */}
+          <button
+            type="button"
+            className="targo-burger"
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            aria-label="Toggle menu"
+            aria-label={mobileMenuOpen ? 'Close menu' : 'Open menu'}
+            aria-expanded={mobileMenuOpen}
+            aria-controls="targo-mobile-menu"
           >
-            {mobileMenuOpen ? <X size={20} /> : <Menu size={20} />}
+            <span></span>
+            <span></span>
+            <span></span>
           </button>
-
         </div>
-      </div>
+      </header>
 
-      {/* Mobile Menu Drawer */}
+      {/* Mobile Frosted Drawer */}
       {mobileMenuOpen && (
-        <div className="mobile-menu-drawer md:hidden bg-white border-b border-slate-200 p-4 absolute top-[72px] left-0 right-0 shadow-lg z-50">
-          <form onSubmit={handleSearchSubmit} className="mb-4">
+        <nav id="targo-mobile-menu" className="targo-mobile-menu" aria-label="Mobile">
+          <form onSubmit={handleSearchSubmit}>
             <input
               type="text"
               className="input-field"
@@ -321,49 +398,75 @@ export const Navbar = ({ searchQuery, setSearchQuery }) => {
               onChange={(e) => setLocalSearch(e.target.value)}
             />
           </form>
-          <div className="flex flex-col gap-2">
-            <Link 
-              to="/" 
-              className="p-2 font-semibold text-slate-700 hover:text-blue-600 rounded"
-              onClick={() => { setMobileMenuOpen(false); if (setSearchQuery) setSearchQuery(''); }}
-            >
-              Home
-            </Link>
-            <Link 
-              to="/news" 
-              className="p-2 font-semibold text-slate-700 hover:text-blue-600 rounded"
-              onClick={() => setMobileMenuOpen(false)}
-            >
-              News
-            </Link>
-            <Link 
-              to="/explore" 
-              className="p-2 font-semibold text-slate-700 hover:text-blue-600 rounded"
-              onClick={() => setMobileMenuOpen(false)}
-            >
-              Explore Channels
-            </Link>
-            <Link 
-              to="/events" 
-              className="p-2 font-semibold text-slate-700 hover:text-blue-600 rounded"
-              onClick={() => setMobileMenuOpen(false)}
-            >
-              Events
-            </Link>
-            {!isAuthenticated && (
-              <div className="flex gap-2 pt-2 border-t border-slate-200 mt-2">
-                <Link to="/login" className="btn btn-secondary flex-1 text-center" onClick={() => setMobileMenuOpen(false)}>
-                  Sign In
+
+          <Link
+            to="/"
+            className="targo-mobile-link"
+            onClick={() => { setMobileMenuOpen(false); if (setSearchQuery) setSearchQuery(''); }}
+          >
+            Home
+          </Link>
+          <Link to="/news" className="targo-mobile-link" onClick={() => setMobileMenuOpen(false)}>
+            News
+          </Link>
+          <Link to="/explore" className="targo-mobile-link" onClick={() => setMobileMenuOpen(false)}>
+            Explore Channels
+          </Link>
+          <Link to="/events" className="targo-mobile-link" onClick={() => setMobileMenuOpen(false)}>
+            Events
+          </Link>
+
+          {isAuthenticated ? (
+            <>
+              <Link to="/write" className="targo-mobile-link" onClick={() => setMobileMenuOpen(false)}>
+                Write a Story
+              </Link>
+              <Link to="/dashboard" className="targo-mobile-link" onClick={() => setMobileMenuOpen(false)}>
+                Author Studio
+              </Link>
+              <Link to="/user" className="targo-mobile-link" onClick={() => setMobileMenuOpen(false)}>
+                User Dashboard
+              </Link>
+              {isAdmin && (
+                <Link to="/admin" className="targo-mobile-link" onClick={() => setMobileMenuOpen(false)}>
+                  Admin Center
                 </Link>
-                <Link to="/register" className="btn btn-primary flex-1 text-center" onClick={() => setMobileMenuOpen(false)}>
-                  Get Started
-                </Link>
-              </div>
-            )}
-          </div>
-        </div>
+              )}
+              <button
+                type="button"
+                className="targo-mobile-link"
+                onClick={() => {
+                  logout();
+                  setMobileMenuOpen(false);
+                  navigate('/');
+                }}
+              >
+                Sign Out
+              </button>
+            </>
+          ) : (
+            <div style={{ display: 'flex', gap: '10px', paddingTop: '8px', borderTop: '1px solid rgba(18, 33, 46, 0.1)' }}>
+              <Link
+                to="/login"
+                className="targo-btn targo-btn-sm"
+                style={{ flex: 1 }}
+                onClick={() => setMobileMenuOpen(false)}
+              >
+                Sign In
+              </Link>
+              <Link
+                to="/register"
+                className="targo-btn targo-btn-cyan targo-btn-sm"
+                style={{ flex: 1 }}
+                onClick={() => setMobileMenuOpen(false)}
+              >
+                Get Started
+              </Link>
+            </div>
+          )}
+        </nav>
       )}
-    </nav>
+    </div>
   );
 };
 

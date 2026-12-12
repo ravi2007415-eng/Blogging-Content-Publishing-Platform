@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Routes, Route } from 'react-router-dom';
+import { Routes, Route, useLocation } from 'react-router-dom';
 import { Navbar } from './components/Navbar';
 import { Footer } from './components/Footer';
 import { ToastNotification } from './components/ToastNotification';
@@ -17,15 +17,18 @@ import { RegisterPage } from './pages/RegisterPage';
 import { ExplorePage } from './pages/ExplorePage';
 import { ProfilePage } from './pages/ProfilePage';
 import './App.css';
+import './styles/targo-theme.css';
 
 export default function App() {
   const [searchQuery, setSearchQuery] = useState('');
+  const location = useLocation();
+  const isHome = location.pathname === '/';
 
   return (
-    <div className="app-layout">
+    <div className="app-layout grain">
       <Navbar searchQuery={searchQuery} setSearchQuery={setSearchQuery} />
       <ToastNotification />
-      <main className="main-content">
+      <main id="main" tabIndex={-1} className={`main-content ${isHome ? 'main-content--bleed' : ''}`}>
         <Routes>
           <Route path="/" element={<HomePage searchQuery={searchQuery} />} />
           <Route path="/news" element={<NewsPage />} />

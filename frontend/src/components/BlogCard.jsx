@@ -13,7 +13,7 @@ export const BlogCard = ({ blog, onToggleLike, onToggleBookmark }) => {
     e.preventDefault();
     e.stopPropagation();
     setLiked(!liked);
-    setLikesCount(prev => (liked ? prev - 1 : prev + 1));
+    setLikesCount((prev) => (liked ? prev - 1 : prev + 1));
     if (onToggleLike) onToggleLike(blog.id);
   };
 
@@ -27,56 +27,54 @@ export const BlogCard = ({ blog, onToggleLike, onToggleBookmark }) => {
   const imageUrl = blog.coverImageUrl || blog.coverImage;
   const hasImage = Boolean(imageUrl) && !imgError;
   const authorName = blog.author?.fullName || blog.author?.name || blog.author?.username || 'Alex Rivera';
+  const blogUrl = `/blog/${blog.slug || blog.id}`;
 
   return (
-    <article className="blog-card">
-      {/* 1. Article Image */}
-      <div className="card-image-wrapper">
-        <Link to={`/blog/${blog.slug || blog.id}`} className="card-image-link" tabIndex={-1} aria-label={blog.title}>
+    <article className="targo-blog-card">
+      {/* 1. Chamfered Card Visual Header */}
+      <div className="targo-blog-media">
+        <Link to={blogUrl} className="card-image-link" tabIndex={-1} aria-label={blog.title}>
           {hasImage ? (
-            <img 
-              src={imageUrl} 
-              alt={blog.title} 
-              className="card-image"
+            <img
+              src={imageUrl}
+              alt={blog.title}
+              className="targo-blog-img"
               loading="lazy"
               onError={() => setImgError(true)}
             />
           ) : (
-            <div className="card-image-placeholder">
-              <ImageIcon size={28} className="text-muted opacity-60" />
-              <span className="placeholder-text">No image available</span>
+            <div className="card-image-placeholder" style={{ background: 'transparent', color: '#ffffff' }}>
+              <ImageIcon size={28} style={{ opacity: 0.7 }} />
+              <span className="placeholder-text" style={{ color: 'rgba(255,255,255,0.75)' }}>
+                Editorial Story
+              </span>
             </div>
           )}
         </Link>
+
+        {blog.category && (
+          <span className="targo-blog-pill">
+            {blog.category.name}
+            {blog.subCategoryName && blog.subCategoryName !== 'General'
+              ? ` · ${blog.subCategoryName}`
+              : ''}
+          </span>
+        )}
       </div>
 
-      {/* Card Body */}
-      <div className="card-content">
-        {/* 2. Category Badge */}
-        {blog.category && (
-          <div className="card-badge-row">
-            <span className="card-category-pill">
-              {blog.category.name}
-              {blog.subCategoryName && blog.subCategoryName !== 'General' && (
-                <span className="opacity-75"> → {blog.subCategoryName}</span>
-              )}
-            </span>
-          </div>
-        )}
-
-        {/* 3. Title (Max 2 lines) */}
-        <h3 className="card-title">
-          <Link to={`/blog/${blog.slug || blog.id}`} title={blog.title}>
+      {/* 2. Card Body */}
+      <div className="targo-blog-body">
+        <h3 className="targo-blog-title">
+          <Link to={blogUrl} title={blog.title}>
             <span>{blog.title}</span>
             <ArrowUpRight size={15} className="title-arrow" />
           </Link>
         </h3>
 
-        {/* 4. Short Description / Excerpt (Max 2 lines) */}
-        <p className="card-summary">{blog.summary}</p>
+        <p className="targo-blog-summary">{blog.summary}</p>
 
-        {/* 5. Author & Reading Time Row */}
-        <div className="card-author-row">
+        {/* 3. Author & Reading Time */}
+        <div className="targo-blog-author-row">
           <div className="author-meta">
             <img
               src={blog.author?.avatarUrl || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=150&q=80'}
@@ -89,18 +87,19 @@ export const BlogCard = ({ blog, onToggleLike, onToggleBookmark }) => {
               }}
             />
             <div className="author-info">
-              <span className="author-name">{authorName}</span>
+              <span className="author-name targo-quant">{authorName}</span>
               <span className="post-date">{formatDate(blog.createdAt)}</span>
             </div>
           </div>
-          <span className="read-time-pill">
+
+          <span className="read-time-pill targo-quant">
             <Clock size={12} />
             <span>{blog.readTime || calculateReadTime(blog.content)}</span>
           </span>
         </div>
 
-        {/* 6. Footer Interactive Actions */}
-        <div className="card-footer">
+        {/* 4. Interactive Footer Actions */}
+        <div className="targo-blog-footer">
           <div className="action-stats">
             <button
               onClick={handleLikeClick}
@@ -112,7 +111,7 @@ export const BlogCard = ({ blog, onToggleLike, onToggleBookmark }) => {
               <Heart size={15} fill={liked ? 'currentColor' : 'none'} />
               <span>{likesCount}</span>
             </button>
-            <Link to={`/blog/${blog.slug || blog.id}#comments`} className="action-btn" title="Comments" aria-label="Comments">
+            <Link to={`${blogUrl}#comments`} className="action-btn" title="Comments" aria-label="Comments">
               <MessageSquare size={15} />
               <span>{blog.commentsCount || 0}</span>
             </Link>
@@ -134,4 +133,3 @@ export const BlogCard = ({ blog, onToggleLike, onToggleBookmark }) => {
 };
 
 export default BlogCard;
-
