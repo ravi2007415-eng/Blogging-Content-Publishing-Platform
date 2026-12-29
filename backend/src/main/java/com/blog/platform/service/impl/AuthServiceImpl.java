@@ -1,6 +1,7 @@
 package com.blog.platform.service.impl;
 
 import com.blog.platform.dto.GoogleAuthRequest;
+import com.blog.platform.dto.GoogleUserInfo;
 import com.blog.platform.dto.LoginRequest;
 import com.blog.platform.dto.LoginResponse;
 import com.blog.platform.dto.RegisterRequest;
@@ -13,18 +14,15 @@ import com.blog.platform.model.entity.User;
 import com.blog.platform.model.enums.Role;
 import com.blog.platform.repository.UserRepository;
 import com.blog.platform.service.AuthService;
+import com.blog.platform.service.GoogleTokenVerifier;
 import com.blog.platform.util.JwtUtil;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.nio.charset.StandardCharsets;
 import java.time.LocalDateTime;
-import java.util.Base64;
 import java.util.Locale;
 import java.util.UUID;
 
@@ -36,16 +34,17 @@ public class AuthServiceImpl implements AuthService {
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
     private final JwtUtil jwtUtil;
-    private final ObjectMapper objectMapper;
+    private final GoogleTokenVerifier googleTokenVerifier;
 
     public AuthServiceImpl(
             UserRepository userRepository,
             PasswordEncoder passwordEncoder,
-            JwtUtil jwtUtil) {
+            JwtUtil jwtUtil,
+            GoogleTokenVerifier googleTokenVerifier) {
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
         this.jwtUtil = jwtUtil;
-        this.objectMapper = new ObjectMapper();
+        this.googleTokenVerifier = googleTokenVerifier;
     }
 
     @Override
@@ -124,54 +123,17 @@ public class AuthServiceImpl implements AuthService {
             throw new BadRequestException("Google ID token / credential is required.");
         }
 
-        String email = null;
-        String name = null;
-        String picture = null;
-        String sub = null;
-
-        if (tokenString.contains(".")) {
-            try {
-                String[] parts = tokenString.split("\\.");
-                if (parts.length >= 2) {
-                    byte[] decodedBytes = Base64.getUrlDecoder().decode(parts[1]);
-                    String payloadJson = new String(decodedBytes, StandardCharsets.UTF_8);
-                    JsonNode rootNode = objectMapper.readTree(payloadJson);
-                    if (rootNode.has("email")) {
-                        email = rootNode.get("email").asText();
-                    }
-                    if (rootNode.has("name")) {
-                        name = rootNode.get("name").asText();
-                    }
-                    if (rootNode.has("picture")) {
-                        picture = rootNode.get("picture").asText();
-                    }
-                    if (rootNode.has("sub")) {
-                        sub = rootNode.get("sub").asText();
-                    }
-                }
-            } catch (Exception e) {
-                logger.warn("Could not parse Google token payload: {}", e.getMessage());
-            }
-        }
-
-        if (email == null || email.isBlank()) {
-            if (tokenString.contains("@")) {
-                email = tokenString.trim().toLowerCase(Locale.ROOT);
-            } else {
-                email = "google_user_" + Math.abs(tokenString.hashCode()) + "@gmail.com";
-            }
-        } else {
-            email = email.trim().toLowerCase(Locale.ROOT);
-        }
-
-        if (name == null || name.isBlank()) {
-            name = email.split("@")[0];
-        }
+        // Never trust unverified JWT claims: ask Google whether this ID token is genuine.
+        GoogleUserInfo googleUser = googleTokenVerifier.verify(tokenString);
+        String email = normalizeEmail(googleUser.email());
+        String name = googleUser.name() != null && !googleUser.name().isBlank()
+                ? googleUser.name().trim()
+                : email.split("@")[0];
 
         final String finalEmail = email;
         final String finalName = name;
-        final String finalPicture = picture;
-        final String finalSub = sub;
+        final String finalPicture = googleUser.picture();
+        final String finalSub = googleUser.subject();
 
         User user = userRepository.findByEmail(finalEmail).orElseGet(() -> {
             String baseUsername = finalEmail.split("@")[0].replaceAll("[^a-zA-Z0-9_]", "");

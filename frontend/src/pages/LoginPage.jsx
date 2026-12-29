@@ -4,6 +4,7 @@ import { AuthContext } from '../context/AuthContext';
 import { authApi } from '../api/authApi';
 import { getApiErrorMessage } from '../utils/apiError';
 import { AuthLeftBanner } from '../components/AuthLeftBanner';
+import { GoogleSignInButton } from '../components/GoogleSignInButton';
 import { 
   Eye, 
   EyeOff, 
@@ -100,6 +101,14 @@ export const LoginPage = () => {
     } finally {
       setLoading(false);
     }
+  };
+
+  // Google Sign-In via Google Identity Services (Gmail accounts)
+  const handleGoogleSuccess = (response) => {
+    login(response.token, response.user);
+    setError('');
+    setSuccess('Google sign-in successful! Redirecting...');
+    setTimeout(() => navigate('/'), 400);
   };
 
   return (
@@ -214,6 +223,17 @@ export const LoginPage = () => {
                 )}
               </button>
             </form>
+
+            {/* Google Sign-In (Gmail) */}
+            <div className="split-divider"><span>or continue with</span></div>
+            <GoogleSignInButton
+              disabled={loading}
+              onSuccess={handleGoogleSuccess}
+              onError={(msg) => {
+                setError(msg);
+                setSuccess('');
+              }}
+            />
 
             {/* Quick Demo Selector for Instant Verification */}
             <div className="split-demo-box">

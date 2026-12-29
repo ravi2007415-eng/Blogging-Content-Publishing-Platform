@@ -1,8 +1,10 @@
-import React, { useState } from 'react';
+import React, { useState, useContext } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { authApi } from '../api/authApi';
 import { getApiErrorMessage } from '../utils/apiError';
 import { AuthLeftBanner } from '../components/AuthLeftBanner';
+import { GoogleSignInButton } from '../components/GoogleSignInButton';
+import { AuthContext } from '../context/AuthContext';
 import { 
   Eye, 
   EyeOff, 
@@ -24,6 +26,14 @@ export const RegisterPage = () => {
   const [success, setSuccess] = useState('');
 
   const navigate = useNavigate();
+  const { login } = useContext(AuthContext);
+
+  const handleGoogleSuccess = (response) => {
+    login(response.token, response.user);
+    setError('');
+    setSuccess('Google authentication successful! Redirecting...');
+    setTimeout(() => navigate('/'), 400);
+  };
 
   const handleEmailChange = (e) => {
     const val = e.target.value;
@@ -226,6 +236,18 @@ export const RegisterPage = () => {
                 )}
               </button>
             </form>
+
+            {/* Google Sign-In / Sign-Up (Gmail) */}
+            <div className="split-divider"><span>or continue with</span></div>
+            <GoogleSignInButton
+              disabled={loading}
+              label="Sign up with Google"
+              onSuccess={handleGoogleSuccess}
+              onError={(msg) => {
+                setError(msg);
+                setSuccess('');
+              }}
+            />
 
             {/* Legal Footer */}
             <div className="text-center text-xs text-slate-400 mt-6">

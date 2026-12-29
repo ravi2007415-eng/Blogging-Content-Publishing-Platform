@@ -16,11 +16,12 @@ import org.springframework.web.bind.annotation.*;
 @RequestMapping({"/api/v1/auth", "/auth"})
 @CrossOrigin(
     origins = {
-        "https://considerate-strength-production-8972.up.railway.app",
+        "https://blogging-content-publishing-platfor-three.vercel.app",
         "http://localhost:5173",
         "http://127.0.0.1:5173"
     },
     originPatterns = {
+        "https://*.vercel.app",
         "https://*.up.railway.app",
         "*"
     },

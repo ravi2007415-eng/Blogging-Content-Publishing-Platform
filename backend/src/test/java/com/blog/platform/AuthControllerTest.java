@@ -1,10 +1,13 @@
 package com.blog.platform;
 
+import com.blog.platform.dto.GoogleUserInfo;
 import com.blog.platform.dto.LoginRequest;
 import com.blog.platform.dto.LoginResponse;
 import com.blog.platform.dto.RegisterRequest;
+import com.blog.platform.exception.UnauthorizedException;
 import com.blog.platform.repository.UserRepository;
 import com.blog.platform.service.AuthService;
+import com.blog.platform.service.GoogleTokenVerifier;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -25,6 +28,9 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.mail.javamail.JavaMailSender;
 
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.when;
+
 @SpringBootTest
 @AutoConfigureMockMvc
 class AuthControllerTest {
@@ -43,6 +49,9 @@ class AuthControllerTest {
 
     @MockBean
     private JavaMailSender mailSender;
+
+    @MockBean
+    private GoogleTokenVerifier googleTokenVerifier;
 
     @Test
     void testCorsPreflightOnLogin() throws Exception {
@@ -176,7 +185,10 @@ class AuthControllerTest {
 
     @Test
     void testGoogleAuthSuccessWithProductionCors() throws Exception {
-        com.blog.platform.dto.GoogleAuthRequest googleAuth = new com.blog.platform.dto.GoogleAuthRequest("mock_google_token_" + System.currentTimeMillis() + "@gmail.com");
+        String email = "googleuser" + System.currentTimeMillis() + "@gmail.com";
+        when(googleTokenVerifier.verify("valid-google-id-token"))
+                .thenReturn(new GoogleUserInfo(email, "Google Test User", "https://example.com/pic.png", "google-sub-1"));
+        com.blog.platform.dto.GoogleAuthRequest googleAuth = new com.blog.platform.dto.GoogleAuthRequest("valid-google-id-token");
 
         mockMvc.perform(post("/api/v1/auth/google")
                 .header(HttpHeaders.ORIGIN, "https://considerate-strength-production-8972.up.railway.app")
@@ -186,7 +198,21 @@ class AuthControllerTest {
                 .andExpect(header().string(HttpHeaders.ACCESS_CONTROL_ALLOW_ORIGIN, "https://considerate-strength-production-8972.up.railway.app"))
                 .andExpect(header().string(HttpHeaders.ACCESS_CONTROL_ALLOW_CREDENTIALS, "true"))
                 .andExpect(jsonPath("$.token").isNotEmpty())
-                .andExpect(jsonPath("$.user.email").isNotEmpty());
+                .andExpect(jsonPath("$.user.email").value(email))
+                .andExpect(jsonPath("$.user.fullName").value("Google Test User"));
+    }
+
+    @Test
+    void testGoogleAuthRejectsUnverifiedToken() throws Exception {
+        when(googleTokenVerifier.verify(anyString()))
+                .thenThrow(new UnauthorizedException("Invalid or expired Google token. Please try signing in again."));
+        com.blog.platform.dto.GoogleAuthRequest googleAuth = new com.blog.platform.dto.GoogleAuthRequest("forged-google-token");
+
+        mockMvc.perform(post("/api/v1/auth/google")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(googleAuth)))
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.message").value("Invalid or expired Google token. Please try signing in again."));
     }
 
     @Test

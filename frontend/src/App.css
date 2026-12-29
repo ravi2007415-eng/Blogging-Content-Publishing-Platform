@@ -1753,6 +1753,75 @@
   box-shadow: 0 3px 8px rgba(11, 99, 206, 0.3);
 }
 
+.split-divider {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 16px 0 12px;
+  color: var(--text-dim);
+  font-size: 0.78rem;
+  font-weight: 500;
+}
+
+.split-divider::before,
+.split-divider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--border-light);
+}
+
+.google-signin-wrap {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.google-signin-slot {
+  width: 100%;
+  min-height: 40px;
+  display: flex;
+  justify-content: center;
+}
+
+.google-signin-fallback {
+  width: 100%;
+  padding: 10px 16px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-light);
+  background: #ffffff;
+  color: var(--text-main);
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  transition: all 0.2s ease;
+}
+
+.google-signin-fallback:hover:not(:disabled) {
+  background: var(--bg-surface);
+  border-color: var(--accent-subtle);
+  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.08);
+}
+
+.google-signin-fallback:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.google-signin-loading {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
 .split-demo-box {
   margin-top: 20px;
   padding: 12px 14px;

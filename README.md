@@ -355,13 +355,21 @@ npm run dev
 **Backend (Railway)**
 1. Create a Railway project from this GitHub repo and set the service **Root Directory** to `backend`. The included Dockerfile (and `backend/railway.json`) builds the Spring Boot JAR automatically.
 2. Add a **MySQL** database to the project (Railway injects `MYSQLHOST`, `MYSQLPORT`, `MYSQLDATABASE`, `MYSQLUSER`, `MYSQLPASSWORD`).
-3. Set these service variables: `SPRING_PROFILES_ACTIVE=prod`, a strong `JWT_SECRET`, and `APP_CORS_ALLOWED_ORIGINS=https://blogging-content-publishing-platfor-three.vercel.app` (add more comma-separated origins if needed). Optional: `MAIL_USERNAME`, `MAIL_PASSWORD`, `GOOGLE_CLIENT_ID`.
+3. Set these service variables: `SPRING_PROFILES_ACTIVE=prod`, a strong `JWT_SECRET`, and `APP_CORS_ALLOWED_ORIGINS=https://blogging-content-publishing-platfor-three.vercel.app` (add more comma-separated origins if needed). For Gmail sign-in add `GOOGLE_CLIENT_ID` (same value as the frontend). Optional: `MAIL_USERNAME`, `MAIL_PASSWORD`.
 4. Generate a public domain and verify `GET https://<backend-domain>/api/v1/categories` returns `200`. If the domain is not `blogging-content-publishing-platform-production.up.railway.app`, set `VITE_API_URL=https://<backend-domain>/api/v1` on Vercel.
 
 **Frontend (Vercel)**
 1. Import this repo in Vercel with **Root Directory** = `frontend` (framework preset: Vite, build command `npm run build`, output directory `dist`).
-2. Add the `VITE_API_URL` environment variable pointing at the Railway backend (for example `https://blogging-content-publishing-platform-production.up.railway.app/api/v1`) and redeploy.
+2. Add environment variables pointing at the Railway backend and redeploy:
+   - `VITE_API_URL=https://blogging-content-publishing-platform-production.up.railway.app/api/v1` (or your own backend domain)
+   - `VITE_GOOGLE_CLIENT_ID=<your Google OAuth Web Client ID>` (to show the real "Continue with Google" button)
 3. `frontend/vercel.json` rewrites all routes to `index.html`, so refreshing `/explore`, `/login`, `/admin`, or any blog URL works.
+
+**Enable "Continue with Google" (Gmail) login**
+1. Open Google Cloud Console -> APIs & Services -> Credentials -> Create Credentials -> OAuth client ID -> **Web application**.
+2. Under **Authorized JavaScript origins** add `https://blogging-content-publishing-platfor-three.vercel.app` and `http://localhost:5173`.
+3. Copy the generated Client ID (ends with `.apps.googleusercontent.com`) and set it as `GOOGLE_CLIENT_ID` on the Railway backend and `VITE_GOOGLE_CLIENT_ID` on Vercel, then redeploy both.
+4. The backend verifies every Google ID token with Google (signature, audience, expiry, verified email) before issuing the platform JWT. Without the Client ID the button stays visible but shows a "not configured" hint instead of signing in.
 
 ---
 

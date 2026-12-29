@@ -85,6 +85,9 @@ public class BloggingPlatformApplication {
                         } else if ("CORS_ALLOWED_ORIGINS".equalsIgnoreCase(key) || "APP_CORS_ALLOWED_ORIGINS".equalsIgnoreCase(key)) {
                             System.setProperty("CORS_ALLOWED_ORIGINS", value);
                             System.setProperty("app.cors.allowed-origins", value);
+                        } else if ("GOOGLE_CLIENT_ID".equalsIgnoreCase(key)) {
+                            System.setProperty("GOOGLE_CLIENT_ID", value);
+                            System.setProperty("app.google.client-id", value);
                         }
                     }
                     logger.info("Loaded environment properties from: {}", path.toAbsolutePath());
