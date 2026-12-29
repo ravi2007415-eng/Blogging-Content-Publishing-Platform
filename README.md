@@ -350,6 +350,21 @@ npm run dev
 
 ---
 
+### 3. Deployment (Vercel + Railway)
+
+**Backend (Railway)**
+1. Create a Railway project from this GitHub repo and set the service **Root Directory** to `backend`. The included Dockerfile (and `backend/railway.json`) builds the Spring Boot JAR automatically.
+2. Add a **MySQL** database to the project (Railway injects `MYSQLHOST`, `MYSQLPORT`, `MYSQLDATABASE`, `MYSQLUSER`, `MYSQLPASSWORD`).
+3. Set these service variables: `SPRING_PROFILES_ACTIVE=prod`, a strong `JWT_SECRET`, and `APP_CORS_ALLOWED_ORIGINS=https://blogging-content-publishing-platfor-three.vercel.app` (add more comma-separated origins if needed). Optional: `MAIL_USERNAME`, `MAIL_PASSWORD`, `GOOGLE_CLIENT_ID`.
+4. Generate a public domain and verify `GET https://<backend-domain>/api/v1/categories` returns `200`. If the domain is not `blogging-content-publishing-platform-production.up.railway.app`, set `VITE_API_URL=https://<backend-domain>/api/v1` on Vercel.
+
+**Frontend (Vercel)**
+1. Import this repo in Vercel with **Root Directory** = `frontend` (framework preset: Vite, build command `npm run build`, output directory `dist`).
+2. Add the `VITE_API_URL` environment variable pointing at the Railway backend (for example `https://blogging-content-publishing-platform-production.up.railway.app/api/v1`) and redeploy.
+3. `frontend/vercel.json` rewrites all routes to `index.html`, so refreshing `/explore`, `/login`, `/admin`, or any blog URL works.
+
+---
+
 ## 📡 REST API Overview
 
 | Method | Endpoint | Description | Access |

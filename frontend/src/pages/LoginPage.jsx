@@ -2,6 +2,7 @@ import React, { useState, useEffect, useContext } from 'react';
 import { useNavigate, useLocation, Link } from 'react-router-dom';
 import { AuthContext } from '../context/AuthContext';
 import { authApi } from '../api/authApi';
+import { getApiErrorMessage } from '../utils/apiError';
 import { AuthLeftBanner } from '../components/AuthLeftBanner';
 import { 
   Eye, 
@@ -94,7 +95,7 @@ export const LoginPage = () => {
       setSuccess('Authentication successful! Welcome back.');
       setTimeout(() => navigate('/'), 400);
     } catch (err) {
-      const errMsg = err.response?.data?.message || err.response?.data?.error || 'Invalid username/email or password.';
+      const errMsg = getApiErrorMessage(err, 'Invalid username/email or password.');
       setError(errMsg);
     } finally {
       setLoading(false);

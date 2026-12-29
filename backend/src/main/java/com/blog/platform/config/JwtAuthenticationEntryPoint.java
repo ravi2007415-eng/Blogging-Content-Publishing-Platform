@@ -16,7 +16,7 @@ import java.util.List;
 @Component
 public class JwtAuthenticationEntryPoint implements AuthenticationEntryPoint {
 
-    @Value("${app.cors.allowed-origins:https://considerate-strength-production-8972.up.railway.app,http://localhost:5173,http://127.0.0.1:5173}")
+    @Value("${app.cors.allowed-origins:https://blogging-content-publishing-platfor-three.vercel.app,http://localhost:5173,http://127.0.0.1:5173}")
     private String allowedOrigins;
 
     @Override
@@ -31,8 +31,8 @@ public class JwtAuthenticationEntryPoint implements AuthenticationEntryPoint {
                     .filter(s -> !s.isEmpty())
                     .toList()
             );
-            if (!origins.contains("https://considerate-strength-production-8972.up.railway.app")) {
-                origins.add("https://considerate-strength-production-8972.up.railway.app");
+            if (!origins.contains("https://blogging-content-publishing-platfor-three.vercel.app")) {
+                origins.add("https://blogging-content-publishing-platfor-three.vercel.app");
             }
             if (!origins.contains("http://localhost:5173")) {
                 origins.add("http://localhost:5173");
@@ -41,7 +41,7 @@ public class JwtAuthenticationEntryPoint implements AuthenticationEntryPoint {
                 origins.add("http://127.0.0.1:5173");
             }
 
-            if (origins.contains(origin) || origin.endsWith(".up.railway.app") || origin.contains("localhost") || origin.contains("127.0.0.1")) {
+            if (origins.contains(origin) || origin.endsWith(".vercel.app") || origin.endsWith(".up.railway.app") || origin.contains("localhost") || origin.contains("127.0.0.1")) {
                 response.setHeader("Access-Control-Allow-Origin", origin);
                 response.setHeader("Access-Control-Allow-Credentials", "true");
                 response.setHeader("Access-Control-Allow-Methods", "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD");

@@ -35,7 +35,7 @@ public class SecurityConfig {
     private final JwtAuthenticationFilter jwtAuthenticationFilter;
     private final JwtAuthenticationEntryPoint jwtAuthenticationEntryPoint;
 
-    @Value("${app.cors.allowed-origins:https://considerate-strength-production-8972.up.railway.app,http://localhost:5173,http://127.0.0.1:5173}")
+    @Value("${app.cors.allowed-origins:https://blogging-content-publishing-platfor-three.vercel.app,http://localhost:5173,http://127.0.0.1:5173}")
     private String allowedOrigins;
 
     public SecurityConfig(JwtAuthenticationFilter jwtAuthenticationFilter, JwtAuthenticationEntryPoint jwtAuthenticationEntryPoint) {
@@ -85,8 +85,8 @@ public class SecurityConfig {
                 .toList()
         );
 
-        if (!origins.contains("https://considerate-strength-production-8972.up.railway.app")) {
-            origins.add("https://considerate-strength-production-8972.up.railway.app");
+        if (!origins.contains("https://blogging-content-publishing-platfor-three.vercel.app")) {
+            origins.add("https://blogging-content-publishing-platfor-three.vercel.app");
         }
         if (!origins.contains("http://localhost:5173")) {
             origins.add("http://localhost:5173");
@@ -98,7 +98,8 @@ public class SecurityConfig {
         // Support exact origins as well as origin patterns
         configuration.setAllowedOrigins(origins);
         configuration.setAllowedOriginPatterns(List.of(
-            "https://considerate-strength-production-8972.up.railway.app",
+            "https://blogging-content-publishing-platfor-three.vercel.app",
+            "https://*.vercel.app",
             "https://*.up.railway.app",
             "http://localhost:[*]",
             "http://127.0.0.1:[*]",

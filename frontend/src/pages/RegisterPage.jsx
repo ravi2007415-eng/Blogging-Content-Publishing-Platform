@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { authApi } from '../api/authApi';
+import { getApiErrorMessage } from '../utils/apiError';
 import { AuthLeftBanner } from '../components/AuthLeftBanner';
 import { 
   Eye, 
@@ -72,7 +73,7 @@ export const RegisterPage = () => {
         navigate('/login', { state: { message: 'Account created successfully. Please login.' } });
       }, 1000);
     } catch (err) {
-      const errMsg = err.response?.data?.message || err.response?.data?.error || 'Registration failed. Please check your details and try again.';
+      const errMsg = getApiErrorMessage(err, 'Registration failed. Please check your details and try again.');
       setError(errMsg);
     } finally {
       setLoading(false);
