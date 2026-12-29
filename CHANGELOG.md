@@ -15,4 +15,4 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Frontend Architecture**: React 18 SPA powered by Vite, featuring a futuristic glassmorphic UI design system.
 - **Interactive Features**: Dynamic commenting, article liking, bookmarking, multi-tag filtering, and keyword search.
 - **Dashboards**: Admin and Author analytical control centers for content and user management.
-- **Database & Specs**: Complete DBML schema, standard SQL migrations (`schema.sql`, `sample_data.sql`), and OpenAPI documentation.
+- **Database & Specs**: Complete DBML schema, standard SQL migration (`schema.sql`), and OpenAPI documentation.

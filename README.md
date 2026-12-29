@@ -247,8 +247,7 @@ blogging-content-platform/
 │   └── requirements.md                       # Functional & Non-functional Specs
 │
 ├── database/
-│   ├── schema.sql                            # DDL Table Schemas & Constraints
-│   └── sample_data.sql                       # Seed Data for Initial Setup
+│   └── schema.sql                            # DDL Table Schemas & Constraints
 │
 ├── backend/                                  # Spring Boot REST API
 │   ├── .env.example
@@ -303,7 +302,7 @@ blogging-content-platform/
 - **JDK 17** or higher installed
 - **Maven 3.8+** installed
 - **Node.js 18+** and **npm** installed
-- **MySQL 8.0+** (Optional for local development, H2 in-memory is active by default in dev mode)
+- **MySQL 8.0+** only when running the production profile; local development uses an in-memory H2 database
 
 ---
 
@@ -313,16 +312,21 @@ blogging-content-platform/
 # Navigate to backend directory
 cd backend
 
-# Install dependencies and build
-mvn clean install
+# Run tests and build
+mvn test
 
 # Run the Spring Boot application
 mvn spring-boot:run
 ```
 
+- The `dev` profile is active by default; it uses H2 and loads `src/main/resources/data.sql`.
+- Sample accounts use the password `password123`: `admin`, `tech_guru`, and `jane_dev`.
+- H2 console: `http://localhost:8080/h2-console` (JDBC URL: `jdbc:h2:mem:blogging_dev_db`, user: `sa`, blank password).
 - Backend API: `http://localhost:8080/api/v1`
 - Swagger UI Documentation: `http://localhost:8080/swagger-ui.html`
 - OpenAPI Specification: `http://localhost:8080/v3/api-docs`
+
+To run against MySQL, set `SPRING_PROFILES_ACTIVE=prod` and provide `MYSQLHOST`, `MYSQLPORT`, `MYSQLDATABASE`, `MYSQLUSER`, `MYSQLPASSWORD`, and a strong `JWT_SECRET` before starting the backend. Configure SMTP credentials (`MAIL_USERNAME` and `MAIL_PASSWORD`) to enable email delivery.
 
 ---
 
@@ -331,6 +335,9 @@ mvn spring-boot:run
 ```bash
 # Navigate to frontend directory
 cd frontend
+
+# Point the frontend at the local backend
+cp .env.example .env
 
 # Install npm dependencies
 npm install
