@@ -36,6 +36,11 @@ public class AdminController {
         return ResponseEntity.ok(adminService.updateUserRole(userId, role));
     }
 
+    @PutMapping("/users/{userId}/status")
+    public ResponseEntity<UserResponse> updateUserStatus(@PathVariable Long userId, @RequestParam boolean enabled) {
+        return ResponseEntity.ok(adminService.updateUserEnabled(userId, enabled));
+    }
+
     @DeleteMapping("/users/{userId}")
     public ResponseEntity<Void> deleteUser(@PathVariable Long userId) {
         adminService.deleteUser(userId);

@@ -1,92 +1,57 @@
 import axiosInstance from './axiosConfig';
-import { MOCK_NEWS } from '../mockData';
 
 export const newsApi = {
   getAllNews: async (category, subCategory, sort) => {
-    try {
-      const params = {};
-      if (category) params.category = category;
-      if (subCategory) params.subCategory = subCategory;
-      if (sort) params.sort = sort;
+    const params = {};
+    if (category) params.category = category;
+    if (subCategory) params.subCategory = subCategory;
+    if (sort) params.sort = sort;
 
-      const response = await axiosInstance.get('/news', { params });
-      return response.data;
-    } catch (err) {
-      console.warn('Backend API /news unavailable, falling back to mock data:', err);
-      let list = [...MOCK_NEWS];
-      if (category) {
-        list = list.filter(n => n.categoryName?.toLowerCase() === category.toLowerCase());
-      }
-      if (subCategory) {
-        list = list.filter(n => n.subCategoryName?.toLowerCase() === subCategory.toLowerCase());
-      }
-      if (sort === 'oldest') {
-        list.sort((a, b) => new Date(a.publishedAt) - new Date(b.publishedAt));
-      } else if (sort === 'popular') {
-        list.sort((a, b) => (b.viewsCount || 0) - (a.viewsCount || 0));
-      } else {
-        list.sort((a, b) => new Date(b.publishedAt) - new Date(a.publishedAt));
-      }
-      return list;
-    }
+    const response = await axiosInstance.get('/news', { params });
+    return Array.isArray(response.data) ? response.data : [];
   },
 
   getLatestNews: async (limit = 10) => {
-    try {
-      const response = await axiosInstance.get(`/news/latest?limit=${limit}`);
-      return response.data;
-    } catch (err) {
-      console.warn('Backend API /news/latest unavailable, falling back to mock data:', err);
-      return MOCK_NEWS.slice(0, limit);
-    }
+    const response = await axiosInstance.get('/news/latest', { params: { limit } });
+    return Array.isArray(response.data) ? response.data : [];
   },
 
   getBreakingNews: async () => {
-    try {
-      const response = await axiosInstance.get('/news/breaking');
-      return response.data;
-    } catch (err) {
-      return MOCK_NEWS.filter(n => n.isBreaking);
-    }
+    const response = await axiosInstance.get('/news/breaking');
+    return Array.isArray(response.data) ? response.data : [];
   },
 
   getTrendingNews: async () => {
-    try {
-      const response = await axiosInstance.get('/news/trending');
-      return response.data;
-    } catch (err) {
-      return MOCK_NEWS.filter(n => n.isTrending);
-    }
+    const response = await axiosInstance.get('/news/trending');
+    return Array.isArray(response.data) ? response.data : [];
   },
 
   getTopStories: async () => {
-    try {
-      const response = await axiosInstance.get('/news/top-stories');
-      return response.data;
-    } catch (err) {
-      return MOCK_NEWS.filter(n => n.isTopStory);
-    }
+    const response = await axiosInstance.get('/news/top-stories');
+    return Array.isArray(response.data) ? response.data : [];
   },
 
   getNewsByIdOrSlug: async (idOrSlug) => {
-    try {
-      const response = await axiosInstance.get(`/news/${idOrSlug}`);
-      return response.data;
-    } catch (err) {
-      const found = MOCK_NEWS.find(n => String(n.id) === String(idOrSlug) || n.slug === idOrSlug) || MOCK_NEWS[0];
-      return found;
-    }
+    const response = await axiosInstance.get(`/news/${idOrSlug}`);
+    return response.data;
   },
 
   searchNews: async (query) => {
-    try {
-      const response = await axiosInstance.get(`/news/search?q=${encodeURIComponent(query)}`);
-      return response.data;
-    } catch (err) {
-      return MOCK_NEWS.filter(n => 
-        n.title.toLowerCase().includes(query.toLowerCase()) || 
-        n.summary.toLowerCase().includes(query.toLowerCase())
-      );
-    }
-  }
+    const response = await axiosInstance.get('/news/search', { params: { q: query } });
+    return Array.isArray(response.data) ? response.data : [];
+  },
+
+  // Aliases kept for readability in admin/editor views
+  createNews: async (newsData) => {
+    const response = await axiosInstance.post('/news', newsData);
+    return response.data;
+  },
+  updateNews: async (id, newsData) => {
+    const response = await axiosInstance.put(`/news/${id}`, newsData);
+    return response.data;
+  },
+  deleteNews: async (id) => {
+    const response = await axiosInstance.delete(`/news/${id}`);
+    return response.data;
+  },
 };

@@ -1,25 +1,34 @@
-import React, { useState, useEffect } from 'react';
-import { useParams, Link } from 'react-router-dom';
-import { MOCK_BLOGS } from '../mockData';
+import React, { useState, useEffect, useContext } from 'react';
+import { useParams, Link, useNavigate } from 'react-router-dom';
 import { blogApi } from '../api/blogApi';
+import { bookmarkApi } from '../api/bookmarkApi';
+import { AuthContext } from '../context/AuthContext';
 import { CommentSection } from '../components/CommentSection';
 import { formatDate, calculateReadTime } from '../utils/helpers';
 import { ArrowLeft, Clock, Heart, Bookmark, Share2, Tag, Check, Calendar, Image as ImageIcon, Loader2 } from 'lucide-react';
 
 export const BlogDetailPage = () => {
   const { idOrSlug } = useParams();
+  const navigate = useNavigate();
+  const { isAuthenticated } = useContext(AuthContext);
   const [blog, setBlog] = useState(null);
   const [loading, setLoading] = useState(true);
 
   const [liked, setLiked] = useState(false);
   const [likesCount, setLikesCount] = useState(0);
   const [bookmarked, setBookmarked] = useState(false);
+  const [likePending, setLikePending] = useState(false);
+  const [bookmarkPending, setBookmarkPending] = useState(false);
+  const [actionError, setActionError] = useState('');
   const [copied, setCopied] = useState(false);
   const [imgError, setImgError] = useState(false);
 
   useEffect(() => {
+    let cancelled = false;
     const fetchBlog = async () => {
       setLoading(true);
+      setActionError('');
+      setImgError(false);
       try {
         let data = null;
         if (/^\d+$/.test(idOrSlug)) {
@@ -31,22 +40,50 @@ export const BlogDetailPage = () => {
         } else {
           data = await blogApi.getBlogBySlug(idOrSlug);
         }
+        if (cancelled) return;
+        setBlog(data);
+        setLikesCount(data?.likesCount || 0);
 
-        if (data) {
-          setBlog(data);
-          setLikesCount(data.likesCount || 0);
+        if (data?.id) {
+          try {
+            const likeStatus = await blogApi.getLikeStatus(data.id);
+            if (!cancelled) {
+              setLiked(Boolean(likeStatus?.liked));
+              setLikesCount(Number(likeStatus?.totalLikes ?? data.likesCount ?? 0));
+            }
+          } catch {
+            // ignore like status failure; counts from blog response still apply
+          }
+
+          if (isAuthenticated) {
+            try {
+              const bookmarks = await bookmarkApi.getMyBookmarks();
+              if (!cancelled) {
+                setBookmarked(
+                  (Array.isArray(bookmarks) ? bookmarks : []).some(
+                    (b) => String(b.id) === String(data.id)
+                  )
+                );
+              }
+            } catch {
+              // ignore bookmark lookup failure
+            }
+          } else if (!cancelled) {
+            setBookmarked(false);
+          }
         }
       } catch (err) {
-        console.warn('Backend blog lookup failed, checking fallback:', err.message);
-        const mock = MOCK_BLOGS.find(b => b.slug === idOrSlug || String(b.id) === idOrSlug) || MOCK_BLOGS[0];
-        setBlog(mock);
-        setLikesCount(mock?.likesCount || 0);
+        console.warn('Failed to load blog:', err?.response?.data?.message || err.message);
+        if (!cancelled) setBlog(null);
       } finally {
-        setLoading(false);
+        if (!cancelled) setLoading(false);
       }
     };
     fetchBlog();
-  }, [idOrSlug]);
+    return () => {
+      cancelled = true;
+    };
+  }, [idOrSlug, isAuthenticated]);
 
   if (loading) {
     return (
@@ -61,6 +98,7 @@ export const BlogDetailPage = () => {
     return (
       <div className="page-container py-20 text-center">
         <h2 className="text-xl font-bold text-slate-900">Article not found</h2>
+        <p className="text-sm text-slate-500 mt-1">The story may have been removed or the link is invalid.</p>
         <Link to="/" className="btn btn-primary mt-4 inline-block">Back to Feed</Link>
       </div>
     );
@@ -69,13 +107,47 @@ export const BlogDetailPage = () => {
   const imageUrl = blog.coverImageUrl || blog.coverImage;
   const authorName = blog.author?.fullName || blog.author?.name || blog.author?.username || 'Technical Writer';
 
-  const handleLike = () => {
-    setLiked(!liked);
-    setLikesCount((prev) => (liked ? prev - 1 : prev + 1));
+  const handleLike = async () => {
+    if (!isAuthenticated) {
+      navigate('/login');
+      return;
+    }
+    if (likePending) return;
+    setLikePending(true);
+    setActionError('');
+    try {
+      const res = await blogApi.toggleLike(blog.id);
+      setLiked(Boolean(res.liked));
+      setLikesCount(Number(res.totalLikes) || 0);
+    } catch (err) {
+      setActionError(err.response?.data?.message || 'Unable to update like right now.');
+    } finally {
+      setLikePending(false);
+    }
+  };
+
+  const handleBookmark = async () => {
+    if (!isAuthenticated) {
+      navigate('/login');
+      return;
+    }
+    if (bookmarkPending) return;
+    setBookmarkPending(true);
+    setActionError('');
+    try {
+      const res = await bookmarkApi.toggleBookmark(blog.id);
+      setBookmarked(Boolean(res.bookmarked));
+    } catch (err) {
+      setActionError(err.response?.data?.message || 'Unable to update bookmark right now.');
+    } finally {
+      setBookmarkPending(false);
+    }
   };
 
   const handleShare = () => {
-    navigator.clipboard.writeText(window.location.href);
+    if (navigator.clipboard) {
+      navigator.clipboard.writeText(window.location.href).catch(() => {});
+    }
     setCopied(true);
     setTimeout(() => setCopied(false), 2500);
   };
@@ -138,10 +210,10 @@ export const BlogDetailPage = () => {
       {imageUrl && (
         <div className="detail-cover-wrapper">
           {hasImage ? (
-            <img 
-              src={imageUrl} 
-              alt={blog.title} 
-              className="detail-cover-img" 
+            <img
+              src={imageUrl}
+              alt={blog.title}
+              className="detail-cover-img"
               onError={() => setImgError(true)}
             />
           ) : (
@@ -153,11 +225,10 @@ export const BlogDetailPage = () => {
         </div>
       )}
 
-
       {/* Main Body Content */}
       <div className="detail-body-wrapper">
         <div className="article-content">
-          {blog.content.split('\n\n').map((paragraph, index) => {
+          {(blog.content || '').split('\n\n').map((paragraph, index) => {
             if (paragraph.startsWith('### ')) {
               return <h3 key={index} className="content-h3">{paragraph.replace('### ', '')}</h3>;
             }
@@ -192,23 +263,31 @@ export const BlogDetailPage = () => {
           </div>
         )}
 
+        {actionError && (
+          <div className="mt-4 rounded-lg border border-rose-200 bg-rose-50 px-4 py-2.5 text-xs font-medium text-rose-700">
+            {actionError}
+          </div>
+        )}
+
         {/* Engagement Floating Actions */}
         <div className="detail-actions-bar">
           <button
             onClick={handleLike}
             className={`btn ${liked ? 'btn-primary' : 'btn-secondary'} action-btn-large`}
             type="button"
+            disabled={likePending}
           >
-            <Heart size={18} fill={liked ? 'currentColor' : 'none'} />
-            <span>{likesCount} Likes</span>
+            {likePending ? <Loader2 size={18} className="animate-spin" /> : <Heart size={18} fill={liked ? 'currentColor' : 'none'} />}
+            <span>{likesCount} {likesCount === 1 ? 'Like' : 'Likes'}</span>
           </button>
 
           <button
-            onClick={() => setBookmarked(!bookmarked)}
+            onClick={handleBookmark}
             className={`btn ${bookmarked ? 'btn-primary' : 'btn-secondary'} action-btn-large`}
             type="button"
+            disabled={bookmarkPending}
           >
-            <Bookmark size={18} fill={bookmarked ? 'currentColor' : 'none'} />
+            {bookmarkPending ? <Loader2 size={18} className="animate-spin" /> : <Bookmark size={18} fill={bookmarked ? 'currentColor' : 'none'} />}
             <span>{bookmarked ? 'Bookmarked' : 'Save Story'}</span>
           </button>
 

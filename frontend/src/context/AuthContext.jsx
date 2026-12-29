@@ -40,8 +40,13 @@ export const AuthProvider = ({ children }) => {
     removeStoredUser();
   };
 
+  const updateUser = (userData) => {
+    setUser(userData);
+    setStoredUser(userData);
+  };
+
   return (
-    <AuthContext.Provider value={{ token, user, loading, login, logout, isAuthenticated: !!token }}>
+    <AuthContext.Provider value={{ token, user, loading, login, logout, updateUser, isAuthenticated: !!token }}>
       {children}
     </AuthContext.Provider>
   );

@@ -1,6 +1,7 @@
 package com.blog.platform.model.entity;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import com.fasterxml.jackson.annotation.JsonProperty;
 import com.blog.platform.model.enums.Role;
 import jakarta.persistence.*;
 import java.time.LocalDateTime;
@@ -20,6 +21,7 @@ public class User {
     @Column(nullable = false, unique = true, length = 100)
     private String email;
 
+    @JsonProperty(access = JsonProperty.Access.WRITE_ONLY)
     @Column(nullable = false)
     private String password;
 

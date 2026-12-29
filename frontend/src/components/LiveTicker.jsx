@@ -1,21 +1,50 @@
 import React, { useState, useEffect } from 'react';
 import { Radio, X } from 'lucide-react';
-import { MOCK_TICKER_ITEMS } from '../mockData';
+import { newsApi } from '../api/newsApi';
 
 export const LiveTicker = () => {
+  const [items, setItems] = useState([]);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [visible, setVisible] = useState(true);
 
   useEffect(() => {
-    const timer = setInterval(() => {
-      setCurrentIndex((prev) => (prev + 1) % MOCK_TICKER_ITEMS.length);
-    }, 6000);
-    return () => clearInterval(timer);
+    let cancelled = false;
+    const loadTicker = async () => {
+      try {
+        let news = await newsApi.getBreakingNews();
+        if (!news || news.length === 0) {
+          news = await newsApi.getLatestNews(5);
+        }
+        if (cancelled) return;
+        const mapped = (news || []).slice(0, 5).map((n) => ({
+          id: n.id,
+          tag: n.categoryName || 'NEWS',
+          text: n.title,
+        }));
+        setItems(mapped);
+      } catch (err) {
+        // Ticker is non-critical; fail silently when backend is unreachable.
+        if (!cancelled) setItems([]);
+      }
+    };
+    loadTicker();
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
-  if (!visible) return null;
+  useEffect(() => {
+    if (items.length <= 1) return undefined;
+    const timer = setInterval(() => {
+      setCurrentIndex((prev) => (prev + 1) % items.length);
+    }, 6000);
+    return () => clearInterval(timer);
+  }, [items.length]);
 
-  const currentItem = MOCK_TICKER_ITEMS[currentIndex];
+  if (!visible || items.length === 0) return null;
+
+  const currentItem = items[currentIndex % items.length];
+  if (!currentItem) return null;
 
   return (
     <div className="targo-ticker" role="status" aria-live="polite">

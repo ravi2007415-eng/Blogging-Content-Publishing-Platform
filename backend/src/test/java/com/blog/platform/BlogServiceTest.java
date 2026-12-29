@@ -26,6 +26,7 @@ class BlogServiceTest {
     @Mock private TagRepository tagRepository;
     @Mock private LikeRepository likeRepository;
     @Mock private CommentRepository commentRepository;
+    @Mock private BookmarkRepository bookmarkRepository;
     @Mock private ValidationUtil validationUtil;
 
     @InjectMocks

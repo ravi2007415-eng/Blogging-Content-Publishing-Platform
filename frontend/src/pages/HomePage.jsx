@@ -1,5 +1,4 @@
 import React, { useState, useEffect, useContext } from 'react';
-import { MOCK_BLOGS } from '../mockData';
 import { CategoryContext } from '../context/CategoryContext';
 import { blogApi } from '../api/blogApi';
 import { BlogCard } from '../components/BlogCard';
@@ -64,6 +63,7 @@ export const HomePage = ({ searchQuery }) => {
   const { categories } = useContext(CategoryContext);
   const [blogs, setBlogs] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
   const [selectedCategory, setSelectedCategory] = useState(null);
   const [selectedSubCategory, setSelectedSubCategory] = useState(null);
   const [searchParams, setSearchParams] = useSearchParams();
@@ -73,17 +73,15 @@ export const HomePage = ({ searchQuery }) => {
   useEffect(() => {
     const fetchBlogs = async () => {
       setLoading(true);
+      setError('');
       try {
         const res = await blogApi.getBlogs(0, 50);
         const fetchedBlogs = res?.content || (Array.isArray(res) ? res : []);
-        if (fetchedBlogs.length > 0) {
-          setBlogs(fetchedBlogs);
-        } else {
-          setBlogs(MOCK_BLOGS);
-        }
+        setBlogs(fetchedBlogs);
       } catch (err) {
-        console.warn('Backend blogs fetch returned fallback to mock data:', err.message);
-        setBlogs(MOCK_BLOGS);
+        console.error('Failed to load articles:', err);
+        setError(err.response?.data?.message || 'Unable to load articles. Please try again later.');
+        setBlogs([]);
       } finally {
         setLoading(false);
       }
@@ -94,22 +92,23 @@ export const HomePage = ({ searchQuery }) => {
   const currentCategoryObj = categories.find((c) => c.slug === selectedCategory);
 
   const filteredBlogs = blogs.filter((blog) => {
+    const q = urlQuery.trim().toLowerCase();
     const matchesCategory = selectedCategory
-      ? blog.category?.slug.toLowerCase() === selectedCategory.toLowerCase() ||
-        blog.category?.name.toLowerCase() === currentCategoryObj?.name.toLowerCase()
+      ? blog.category?.slug?.toLowerCase() === selectedCategory.toLowerCase() ||
+        (currentCategoryObj && blog.category?.name?.toLowerCase() === currentCategoryObj.name.toLowerCase())
       : true;
 
     const matchesSubCategory = selectedSubCategory
       ? blog.subCategoryName?.toLowerCase() === selectedSubCategory.toLowerCase()
       : true;
 
-    const matchesSearch = urlQuery.trim()
-      ? blog.title.toLowerCase().includes(urlQuery.toLowerCase()) ||
-        blog.summary.toLowerCase().includes(urlQuery.toLowerCase()) ||
-        blog.subCategoryName?.toLowerCase().includes(urlQuery.toLowerCase()) ||
-        blog.category?.name.toLowerCase().includes(urlQuery.toLowerCase()) ||
-        blog.author?.name.toLowerCase().includes(urlQuery.toLowerCase()) ||
-        (blog.tags && blog.tags.some((t) => t.name.toLowerCase().includes(urlQuery.toLowerCase())))
+    const matchesSearch = q
+      ? (blog.title || '').toLowerCase().includes(q) ||
+        (blog.summary || '').toLowerCase().includes(q) ||
+        (blog.subCategoryName || '').toLowerCase().includes(q) ||
+        (blog.category?.name || '').toLowerCase().includes(q) ||
+        (blog.author?.fullName || blog.author?.name || blog.author?.username || '').toLowerCase().includes(q) ||
+        (blog.tags || []).some((t) => (t.name || t || '').toLowerCase().includes(q))
       : true;
 
     return matchesCategory && matchesSubCategory && matchesSearch;
@@ -375,10 +374,10 @@ export const HomePage = ({ searchQuery }) => {
             >
               <SearchX size={44} color="#0a6f8c" style={{ margin: '0 auto 12px' }} />
               <h3 className="targo-quant" style={{ fontSize: '22px', textTransform: 'uppercase' }}>
-                No articles match your query
+                {error ? 'Unable to load articles' : 'No articles match your query'}
               </h3>
               <p className="targo-lead" style={{ marginTop: '8px', fontSize: '15px' }}>
-                Try adjusting your search keywords or selecting another topic channel.
+                {error || 'Try adjusting your search keywords or selecting another topic channel.'}
               </p>
               <button
                 type="button"

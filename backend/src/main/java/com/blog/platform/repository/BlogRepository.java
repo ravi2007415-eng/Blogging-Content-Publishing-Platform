@@ -28,4 +28,6 @@ public interface BlogRepository extends JpaRepository<Blog, Long> {
     Page<Blog> searchBlogs(@Param("query") String query, Pageable pageable);
 
     Boolean existsBySlug(String slug);
+    boolean existsByCategoryId(Long categoryId);
+    Long countByStatus(BlogStatus status);
 }

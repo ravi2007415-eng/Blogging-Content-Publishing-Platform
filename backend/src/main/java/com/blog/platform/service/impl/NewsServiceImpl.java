@@ -2,11 +2,13 @@ package com.blog.platform.service.impl;
 
 import com.blog.platform.dto.NewsRequest;
 import com.blog.platform.dto.NewsResponse;
+import com.blog.platform.exception.BadRequestException;
 import com.blog.platform.exception.ResourceNotFoundException;
 import com.blog.platform.model.entity.News;
 import com.blog.platform.repository.NewsRepository;
 import com.blog.platform.service.NewsService;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 import java.util.Comparator;
@@ -14,6 +16,7 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 @Service
+@Transactional
 public class NewsServiceImpl implements NewsService {
 
     private final NewsRepository newsRepository;
@@ -95,12 +98,32 @@ public class NewsServiceImpl implements NewsService {
 
     @Override
     public NewsResponse createNews(NewsRequest request) {
+        if (request.getTitle() == null || request.getTitle().isBlank()) {
+            throw new BadRequestException("News title is required");
+        }
+        if (request.getContent() == null || request.getContent().isBlank()) {
+            throw new BadRequestException("News content is required");
+        }
+        if (request.getCategoryName() == null || request.getCategoryName().isBlank()) {
+            throw new BadRequestException("News category is required");
+        }
+
+        String baseSlug = request.getTitle().toLowerCase().replaceAll("[^a-z0-9\\s-]", "").trim().replaceAll("\\s+", "-");
+        if (baseSlug.isBlank()) {
+            baseSlug = "news-" + System.currentTimeMillis();
+        }
+        String slug = baseSlug;
+        int suffix = 1;
+        while (newsRepository.findBySlug(slug).isPresent()) {
+            slug = baseSlug + "-" + suffix++;
+        }
+
         News news = new News();
-        news.setTitle(request.getTitle());
-        news.setSlug(request.getTitle().toLowerCase().replaceAll("[^a-z0-9\\s-]", "").replaceAll("\\s+", "-"));
+        news.setTitle(request.getTitle().trim());
+        news.setSlug(slug);
         news.setSummary(request.getSummary());
-        news.setContent(request.getContent());
-        news.setCategoryName(request.getCategoryName());
+        news.setContent(request.getContent().trim());
+        news.setCategoryName(request.getCategoryName().trim());
         news.setSubCategoryName(request.getSubCategoryName());
         news.setImageUrl(request.getImageUrl());
         news.setIsBreaking(request.getIsBreaking() != null ? request.getIsBreaking() : false);

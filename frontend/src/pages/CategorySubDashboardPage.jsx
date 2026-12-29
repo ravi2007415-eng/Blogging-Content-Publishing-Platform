@@ -2,11 +2,10 @@ import React, { useContext, useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { CategoryContext } from '../context/CategoryContext';
 import { blogApi } from '../api/blogApi';
-import axiosInstance from '../api/axiosConfig';
+import { eventApi } from '../api/eventApi';
 import { BlogCard } from '../components/BlogCard';
 import { EventCard } from '../components/EventCard';
-import { MOCK_BLOGS, MOCK_EVENTS } from '../mockData';
-import { Trophy, ArrowLeft, Layers, Sparkles } from 'lucide-react';
+import { ArrowLeft, Layers, Sparkles, Loader2 } from 'lucide-react';
 
 export const CategorySubDashboardPage = () => {
   const { categorySlug, subCategorySlug } = useParams();
@@ -14,26 +13,35 @@ export const CategorySubDashboardPage = () => {
   const [activeTab, setActiveTab] = useState('all'); // 'all', 'posts', 'events'
   const [blogsList, setBlogsList] = useState([]);
   const [eventsList, setEventsList] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState('');
 
   useEffect(() => {
+    let cancelled = false;
     const fetchContent = async () => {
-      try {
-        const res = await blogApi.getBlogs(0, 100);
-        const data = res?.content || (Array.isArray(res) ? res : []);
-        setBlogsList(data.length > 0 ? data : MOCK_BLOGS);
-      } catch {
-        setBlogsList(MOCK_BLOGS);
+      setLoading(true);
+      setLoadError('');
+      const [blogsResult, eventsResult] = await Promise.allSettled([
+        blogApi.getBlogs(0, 100),
+        eventApi.getEvents(),
+      ]);
+      if (cancelled) return;
+      if (blogsResult.status === 'fulfilled') {
+        const res = blogsResult.value;
+        setBlogsList(res?.content || (Array.isArray(res) ? res : []));
+      } else {
+        setBlogsList([]);
+        setLoadError(blogsResult.reason?.response?.data?.message || 'Unable to load category content right now.');
       }
-
-      try {
-        const evRes = await axiosInstance.get('/events');
-        const evData = Array.isArray(evRes.data) ? evRes.data : [];
-        setEventsList(evData.length > 0 ? evData : MOCK_EVENTS);
-      } catch {
-        setEventsList(MOCK_EVENTS);
+      if (eventsResult.status === 'fulfilled') {
+        setEventsList(Array.isArray(eventsResult.value) ? eventsResult.value : []);
+      } else {
+        setEventsList([]);
       }
+      setLoading(false);
     };
     fetchContent();
+    return () => { cancelled = true; };
   }, [categorySlug]);
 
   const currentCategory = getCategoryBySlug(categorySlug) || {
@@ -174,8 +182,21 @@ export const CategorySubDashboardPage = () => {
           </div>
         </div>
 
+        {loading && (
+          <div className="py-12 flex items-center justify-center gap-2 text-sm text-slate-500">
+            <Loader2 size={18} className="animate-spin text-blue-600" />
+            <span>Loading category content...</span>
+          </div>
+        )}
+
+        {!loading && loadError && (
+          <div className="bg-rose-50 border border-rose-200 rounded-xl p-6 text-center text-sm text-rose-700">
+            {loadError}
+          </div>
+        )}
+
         {/* Tab 1: All Content */}
-        {activeTab === 'all' && (
+        {!loading && !loadError && activeTab === 'all' && (
           <div className="space-y-8">
             <div>
               <h3 className="text-lg font-bold text-slate-900 mb-4 flex items-center gap-2">
@@ -209,7 +230,7 @@ export const CategorySubDashboardPage = () => {
         )}
 
         {/* Tab 2: Articles Only */}
-        {activeTab === 'posts' && (
+        {!loading && !loadError && activeTab === 'posts' && (
           <div className="blogs-grid">
             {filteredPosts.length > 0 ? (
               filteredPosts.map(blog => (
@@ -224,7 +245,7 @@ export const CategorySubDashboardPage = () => {
         )}
 
         {/* Tab 3: Events Only */}
-        {activeTab === 'events' && (
+        {!loading && !loadError && activeTab === 'events' && (
           <div className="events-grid">
             {filteredEvents.length > 0 ? (
               filteredEvents.map(ev => (

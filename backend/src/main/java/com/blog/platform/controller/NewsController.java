@@ -4,6 +4,7 @@ import com.blog.platform.dto.NewsRequest;
 import com.blog.platform.dto.NewsResponse;
 import com.blog.platform.service.NewsService;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -58,11 +59,13 @@ public class NewsController {
     }
 
     @PostMapping
+    @PreAuthorize("hasAnyRole('ADMIN', 'AUTHOR')")
     public ResponseEntity<NewsResponse> createNews(@RequestBody NewsRequest request) {
-        return ResponseEntity.ok(newsService.createNews(request));
+        return new ResponseEntity<>(newsService.createNews(request), org.springframework.http.HttpStatus.CREATED);
     }
 
     @PutMapping("/{id}")
+    @PreAuthorize("hasAnyRole('ADMIN', 'AUTHOR')")
     public ResponseEntity<NewsResponse> updateNews(
             @PathVariable Long id,
             @RequestBody NewsRequest request) {
@@ -70,6 +73,7 @@ public class NewsController {
     }
 
     @DeleteMapping("/{id}")
+    @PreAuthorize("hasAnyRole('ADMIN', 'AUTHOR')")
     public ResponseEntity<Void> deleteNews(@PathVariable Long id) {
         newsService.deleteNews(id);
         return ResponseEntity.noContent().build();

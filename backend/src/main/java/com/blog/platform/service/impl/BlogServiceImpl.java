@@ -39,18 +39,20 @@ public class BlogServiceImpl implements BlogService {
     private final TagRepository tagRepository;
     private final LikeRepository likeRepository;
     private final CommentRepository commentRepository;
+    private final BookmarkRepository bookmarkRepository;
     private final ValidationUtil validationUtil;
 
     public BlogServiceImpl(BlogRepository blogRepository, UserRepository userRepository,
                            CategoryRepository categoryRepository, TagRepository tagRepository,
                            LikeRepository likeRepository, CommentRepository commentRepository,
-                           ValidationUtil validationUtil) {
+                           BookmarkRepository bookmarkRepository, ValidationUtil validationUtil) {
         this.blogRepository = blogRepository;
         this.userRepository = userRepository;
         this.categoryRepository = categoryRepository;
         this.tagRepository = tagRepository;
         this.likeRepository = likeRepository;
         this.commentRepository = commentRepository;
+        this.bookmarkRepository = bookmarkRepository;
         this.validationUtil = validationUtil;
     }
 
@@ -245,6 +247,9 @@ public class BlogServiceImpl implements BlogService {
             throw new UnauthorizedException("You are not authorized to delete this blog post");
         }
 
+        commentRepository.deleteByBlogId(id);
+        likeRepository.deleteByBlogId(id);
+        bookmarkRepository.deleteByBlogId(id);
         blogRepository.delete(blog);
     }
 

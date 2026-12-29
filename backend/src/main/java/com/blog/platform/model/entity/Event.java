@@ -1,6 +1,8 @@
 package com.blog.platform.model.entity;
 
 import jakarta.persistence.*;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
 import java.time.LocalDateTime;
 
 @Entity
@@ -11,24 +13,30 @@ public class Event {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @NotBlank(message = "Event title is required")
+    @Size(max = 255, message = "Event title cannot exceed 255 characters")
     @Column(nullable = false)
     private String title;
 
     @Column(columnDefinition = "TEXT")
     private String description;
 
+    @NotBlank(message = "Category is required")
     @Column(name = "category_name", nullable = false, length = 80)
     private String categoryName;
 
+    @NotBlank(message = "Sub-category is required")
     @Column(name = "sub_category_name", nullable = false, length = 80)
     private String subCategoryName;
 
+    @NotBlank(message = "Event date is required")
     @Column(name = "event_date", nullable = false)
     private String eventDate;
 
     @Column(name = "event_time")
     private String eventTime;
 
+    @NotBlank(message = "Event location is required")
     @Column(nullable = false)
     private String location;
 

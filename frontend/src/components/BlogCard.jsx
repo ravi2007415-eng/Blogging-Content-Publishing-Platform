@@ -1,27 +1,68 @@
-import React, { useState } from 'react';
-import { Link } from 'react-router-dom';
+import React, { useState, useEffect, useContext } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
 import { Heart, MessageSquare, Bookmark, Clock, ArrowUpRight, Image as ImageIcon } from 'lucide-react';
 import { formatDate, calculateReadTime } from '../utils/helpers';
+import { AuthContext } from '../context/AuthContext';
+import { blogApi } from '../api/blogApi';
+import { bookmarkApi } from '../api/bookmarkApi';
 
 export const BlogCard = ({ blog, onToggleLike, onToggleBookmark }) => {
+  const { isAuthenticated } = useContext(AuthContext);
+  const navigate = useNavigate();
   const [liked, setLiked] = useState(blog.isLiked || false);
   const [likesCount, setLikesCount] = useState(blog.likesCount || 0);
   const [bookmarked, setBookmarked] = useState(blog.isBookmarked || false);
+  const [likePending, setLikePending] = useState(false);
+  const [bookmarkPending, setBookmarkPending] = useState(false);
   const [imgError, setImgError] = useState(false);
 
-  const handleLikeClick = (e) => {
+  useEffect(() => {
+    setLiked(blog.isLiked || false);
+    setLikesCount(blog.likesCount || 0);
+    setBookmarked(blog.isBookmarked || false);
+  }, [blog.id, blog.isLiked, blog.isBookmarked, blog.likesCount]);
+
+  const handleLikeClick = async (e) => {
     e.preventDefault();
     e.stopPropagation();
-    setLiked(!liked);
-    setLikesCount((prev) => (liked ? prev - 1 : prev + 1));
-    if (onToggleLike) onToggleLike(blog.id);
+    if (!isAuthenticated) {
+      navigate('/login');
+      return;
+    }
+    if (likePending) return;
+
+    setLikePending(true);
+    try {
+      const res = await blogApi.toggleLike(blog.id);
+      setLiked(Boolean(res.liked));
+      setLikesCount(Number(res.totalLikes) || 0);
+      if (onToggleLike) onToggleLike(blog.id, res);
+    } catch (err) {
+      console.error('Failed to toggle like:', err);
+    } finally {
+      setLikePending(false);
+    }
   };
 
-  const handleBookmarkClick = (e) => {
+  const handleBookmarkClick = async (e) => {
     e.preventDefault();
     e.stopPropagation();
-    setBookmarked(!bookmarked);
-    if (onToggleBookmark) onToggleBookmark(blog.id);
+    if (!isAuthenticated) {
+      navigate('/login');
+      return;
+    }
+    if (bookmarkPending) return;
+
+    setBookmarkPending(true);
+    try {
+      const res = await bookmarkApi.toggleBookmark(blog.id);
+      setBookmarked(Boolean(res.bookmarked));
+      if (onToggleBookmark) onToggleBookmark(blog.id, res);
+    } catch (err) {
+      console.error('Failed to toggle bookmark:', err);
+    } finally {
+      setBookmarkPending(false);
+    }
   };
 
   const imageUrl = blog.coverImageUrl || blog.coverImage;
@@ -104,9 +145,10 @@ export const BlogCard = ({ blog, onToggleLike, onToggleBookmark }) => {
             <button
               onClick={handleLikeClick}
               className={`action-btn ${liked ? 'liked' : ''}`}
-              title="Like post"
+              title={isAuthenticated ? (liked ? 'Unlike post' : 'Like post') : 'Log in to like'}
               type="button"
               aria-label="Like post"
+              disabled={likePending}
             >
               <Heart size={15} fill={liked ? 'currentColor' : 'none'} />
               <span>{likesCount}</span>
@@ -123,6 +165,7 @@ export const BlogCard = ({ blog, onToggleLike, onToggleBookmark }) => {
             title={bookmarked ? 'Remove bookmark' : 'Bookmark post'}
             type="button"
             aria-label="Bookmark"
+            disabled={bookmarkPending}
           >
             <Bookmark size={15} fill={bookmarked ? 'currentColor' : 'none'} />
           </button>

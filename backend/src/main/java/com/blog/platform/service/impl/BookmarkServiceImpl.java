@@ -9,12 +9,14 @@ import com.blog.platform.model.entity.User;
 import com.blog.platform.repository.*;
 import com.blog.platform.service.BookmarkService;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
 @Service
+@Transactional
 public class BookmarkServiceImpl implements BookmarkService {
 
     private final BookmarkRepository bookmarkRepository;
@@ -52,6 +54,7 @@ public class BookmarkServiceImpl implements BookmarkService {
     }
 
     @Override
+    @Transactional(readOnly = true)
     public List<BlogResponse> getUserBookmarks(String currentUsername) {
         User user = userRepository.findByUsername(currentUsername)
                 .orElseThrow(() -> new ResourceNotFoundException("User not found: " + currentUsername));
@@ -63,6 +66,7 @@ public class BookmarkServiceImpl implements BookmarkService {
     }
 
     @Override
+    @Transactional(readOnly = true)
     public boolean isBookmarkedByUser(Long blogId, String currentUsername) {
         User user = userRepository.findByUsername(currentUsername).orElse(null);
         if (user == null) return false;
@@ -76,6 +80,7 @@ public class BookmarkServiceImpl implements BookmarkService {
         res.setSlug(blog.getSlug());
         res.setSummary(blog.getSummary());
         res.setContent(blog.getContent());
+        res.setSubCategoryName(blog.getSubCategoryName());
         res.setCoverImageUrl(blog.getCoverImageUrl());
         res.setStatus(blog.getStatus());
         res.setViewsCount(blog.getViewsCount());

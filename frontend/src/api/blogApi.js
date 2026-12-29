@@ -45,4 +45,8 @@ export const blogApi = {
     const res = await axiosInstance.post(`/blogs/${blogId}/like`);
     return res.data;
   },
+  getLikeStatus: async (blogId) => {
+    const res = await axiosInstance.get(`/blogs/${blogId}/like-count`);
+    return res.data;
+  },
 };

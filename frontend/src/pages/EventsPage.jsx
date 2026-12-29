@@ -1,34 +1,59 @@
-import React, { useState, useContext } from 'react';
+import React, { useState, useContext, useEffect, useCallback } from 'react';
 import { EventCard } from '../components/EventCard';
-import { MOCK_EVENTS } from '../mockData';
+import { eventApi } from '../api/eventApi';
 import { CategoryContext } from '../context/CategoryContext';
-import { Calendar, Search, Filter, PlusCircle, Sparkles } from 'lucide-react';
+import { Calendar, Search, PlusCircle, Sparkles, Loader2, RefreshCw } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
 export const EventsPage = () => {
   const { categories } = useContext(CategoryContext);
+  const [eventsList, setEventsList] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('ALL');
   const [selectedStatus, setSelectedStatus] = useState('ALL');
 
-  const filteredEvents = MOCK_EVENTS.filter(event => {
-    const matchesSearch = !searchQuery || 
-      event.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      event.description.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      event.location.toLowerCase().includes(searchQuery.toLowerCase());
+  const fetchEvents = useCallback(async () => {
+    setLoading(true);
+    setError('');
+    try {
+      const data = await eventApi.getEvents();
+      setEventsList(data);
+    } catch (err) {
+      setError(err.response?.data?.message || 'Failed to load events from the server.');
+      setEventsList([]);
+    } finally {
+      setLoading(false);
+    }
+  }, []);
 
-    const matchesCat = selectedCategory === 'ALL' || 
-      event.categoryName.toLowerCase() === selectedCategory.toLowerCase();
+  useEffect(() => {
+    fetchEvents();
+  }, [fetchEvents]);
 
-    const matchesStatus = selectedStatus === 'ALL' || 
-      event.status.toLowerCase() === selectedStatus.toLowerCase();
+  const filteredEvents = eventsList.filter((event) => {
+    const query = searchQuery.toLowerCase();
+    const matchesSearch =
+      !query ||
+      (event.title || '').toLowerCase().includes(query) ||
+      (event.description || '').toLowerCase().includes(query) ||
+      (event.location || '').toLowerCase().includes(query);
+
+    const matchesCat =
+      selectedCategory === 'ALL' ||
+      (event.categoryName || '').toLowerCase() === selectedCategory.toLowerCase();
+
+    const matchesStatus =
+      selectedStatus === 'ALL' ||
+      (event.status || '').toLowerCase() === selectedStatus.toLowerCase();
 
     return matchesSearch && matchesCat && matchesStatus;
   });
 
   return (
     <div className="page-container events-page-container space-y-6">
-      
+
       {/* Hero Banner Header */}
       <div className="bg-white border border-slate-200 rounded-2xl p-6 lg:p-8 shadow-sm">
         <div className="max-w-3xl space-y-3">
@@ -37,14 +62,14 @@ export const EventsPage = () => {
             <span>Keryx Events Hub</span>
           </div>
           <h1 className="text-2xl lg:text-3xl font-extrabold text-slate-900 leading-tight">
-            Upcoming Tech Summits, Workshops & Campus Events
+            Upcoming Tech Summits, Workshops &amp; Campus Events
           </h1>
           <p className="text-sm text-slate-600 leading-relaxed">
             Discover upcoming developer conferences, AI workshops, distributed systems bootcamps, and hackathons.
           </p>
 
           <div className="pt-2">
-            <Link to="/write" className="btn btn-primary inline-flex items-center gap-2">
+            <Link to="/write" state={{ contentType: 'EVENT' }} className="btn btn-primary inline-flex items-center gap-2">
               <PlusCircle size={16} />
               <span>Publish Event</span>
             </Link>
@@ -73,7 +98,7 @@ export const EventsPage = () => {
               onChange={(e) => setSelectedCategory(e.target.value)}
             >
               <option value="ALL">All Categories</option>
-              {categories.map(c => (
+              {categories.map((c) => (
                 <option key={c.id} value={c.name}>{c.name}</option>
               ))}
             </select>
@@ -89,8 +114,19 @@ export const EventsPage = () => {
               <option value="UPCOMING">Upcoming</option>
               <option value="ONGOING">Live Now</option>
               <option value="COMPLETED">Completed</option>
+              <option value="CANCELLED">Cancelled</option>
             </select>
           </div>
+
+          <button
+            type="button"
+            onClick={fetchEvents}
+            className="btn btn-outline btn-xs inline-flex items-center gap-1.5"
+            title="Refresh events"
+          >
+            <RefreshCw size={13} className={loading ? 'animate-spin' : ''} />
+            <span>Refresh</span>
+          </button>
         </div>
       </div>
 
@@ -103,15 +139,35 @@ export const EventsPage = () => {
           </h2>
         </div>
 
-        {filteredEvents.length === 0 ? (
+        {loading ? (
+          <div className="bg-white border border-slate-200 rounded-2xl text-center py-16 shadow-sm">
+            <Loader2 size={36} className="mx-auto text-blue-600 animate-spin mb-3" />
+            <p className="text-sm text-slate-500">Loading events...</p>
+          </div>
+        ) : error ? (
+          <div className="bg-white border border-rose-200 rounded-2xl text-center py-16 shadow-sm">
+            <Calendar size={44} className="mx-auto text-rose-300 mb-3" />
+            <h3 className="text-lg font-bold text-slate-900">Unable to load events</h3>
+            <p className="text-rose-600 text-sm mt-1">{error}</p>
+            <button type="button" onClick={fetchEvents} className="btn btn-primary mt-4">
+              Try Again
+            </button>
+          </div>
+        ) : filteredEvents.length === 0 ? (
           <div className="bg-white border border-slate-200 rounded-2xl text-center py-16 shadow-sm">
             <Calendar size={48} className="mx-auto text-slate-300 mb-3" />
-            <h3 className="text-lg font-bold text-slate-900">No events found matching your criteria</h3>
-            <p className="text-slate-500 text-sm mt-1">Try adjusting your category filters or search terms.</p>
+            <h3 className="text-lg font-bold text-slate-900">
+              {eventsList.length === 0 ? 'No events scheduled yet' : 'No events found matching your criteria'}
+            </h3>
+            <p className="text-slate-500 text-sm mt-1">
+              {eventsList.length === 0
+                ? 'Be the first to publish an upcoming event from the Author Studio.'
+                : 'Try adjusting your category filters or search terms.'}
+            </p>
           </div>
         ) : (
           <div className="events-grid">
-            {filteredEvents.map(event => (
+            {filteredEvents.map((event) => (
               <EventCard key={event.id} event={event} />
             ))}
           </div>

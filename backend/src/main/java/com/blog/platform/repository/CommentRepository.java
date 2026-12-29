@@ -10,4 +10,6 @@ import java.util.List;
 public interface CommentRepository extends JpaRepository<Comment, Long> {
     List<Comment> findByBlogIdOrderByCreatedAtDesc(Long blogId);
     Long countByBlogId(Long blogId);
+    void deleteByBlogId(Long blogId);
+    void deleteByUserId(Long userId);
 }

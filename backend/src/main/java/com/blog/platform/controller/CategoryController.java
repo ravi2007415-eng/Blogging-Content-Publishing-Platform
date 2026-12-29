@@ -1,7 +1,9 @@
 package com.blog.platform.controller;
 
 import com.blog.platform.dto.CategoryRequest;
+import com.blog.platform.dto.SubCategoryRequest;
 import com.blog.platform.model.entity.Category;
+import com.blog.platform.model.entity.SubCategory;
 import com.blog.platform.service.CategoryService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
@@ -52,6 +54,20 @@ public class CategoryController {
     @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<Void> deleteCategory(@PathVariable Long id) {
         categoryService.deleteCategory(id);
+        return ResponseEntity.noContent().build();
+    }
+
+    @PostMapping("/{categoryId}/subcategories")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<SubCategory> addSubCategory(@PathVariable Long categoryId,
+                                                      @Valid @RequestBody SubCategoryRequest request) {
+        return new ResponseEntity<>(categoryService.addSubCategory(categoryId, request), HttpStatus.CREATED);
+    }
+
+    @DeleteMapping("/subcategories/{subCategoryId}")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<Void> deleteSubCategory(@PathVariable Long subCategoryId) {
+        categoryService.deleteSubCategory(subCategoryId);
         return ResponseEntity.noContent().build();
     }
 }

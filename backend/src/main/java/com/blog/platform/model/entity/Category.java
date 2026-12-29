@@ -3,6 +3,8 @@ package com.blog.platform.model.entity;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import jakarta.persistence.*;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
 
 @Entity
 @Table(name = "categories")
@@ -24,6 +26,10 @@ public class Category {
 
     @Column(name = "created_at", updatable = false)
     private LocalDateTime createdAt = LocalDateTime.now();
+
+    @OneToMany(mappedBy = "category", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.EAGER)
+    @OrderBy("name ASC")
+    private List<SubCategory> subCategories = new ArrayList<>();
 
     public Category() {}
 
@@ -48,4 +54,7 @@ public class Category {
 
     public LocalDateTime getCreatedAt() { return createdAt; }
     public void setCreatedAt(LocalDateTime createdAt) { this.createdAt = createdAt; }
+
+    public List<SubCategory> getSubCategories() { return subCategories; }
+    public void setSubCategories(List<SubCategory> subCategories) { this.subCategories = subCategories; }
 }

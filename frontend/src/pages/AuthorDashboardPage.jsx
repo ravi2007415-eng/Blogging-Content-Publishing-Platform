@@ -1,9 +1,9 @@
-import React, { useState, useContext, useEffect, useCallback } from 'react';
+﻿import React, { useState, useContext, useEffect, useCallback } from 'react';
 import { CategoryContext } from '../context/CategoryContext';
 import { NotificationContext } from '../context/NotificationContext';
 import { AuthContext } from '../context/AuthContext';
 import { blogApi } from '../api/blogApi';
-import axiosInstance from '../api/axiosConfig';
+import { eventApi } from '../api/eventApi';
 import { formatDate, calculateReadTime } from '../utils/helpers';
 import {
   PenSquare,
@@ -96,17 +96,26 @@ export const AuthorDashboardPage = () => {
   }, [isAuthenticated]);
 
   const fetchMyEvents = useCallback(async () => {
+    if (!isAuthenticated) {
+      setMyEvents([]);
+      return;
+    }
     setLoadingEvents(true);
 
     try {
-      const res = await axiosInstance.get('/events');
-      setMyEvents(Array.isArray(res.data) ? res.data : []);
+      const data = await eventApi.getEvents();
+      const ownerName = user?.fullName || user?.username;
+      const list = Array.isArray(data) ? data : [];
+      setMyEvents(
+        ownerName ? list.filter(ev => ev.organizer === ownerName) : list
+      );
     } catch (err) {
       console.warn('Failed to load events:', err);
+      setMyEvents([]);
     } finally {
       setLoadingEvents(false);
     }
-  }, []);
+  }, [isAuthenticated, user]);
 
   useEffect(() => {
     if (activeTab === 'articles') {
@@ -229,8 +238,7 @@ export const AuthorDashboardPage = () => {
             'https://images.unsplash.com/photo-1612872087720-bb876e2e67d1?auto=format&fit=crop&w=1200&q=80'
         };
 
-        const res = await axiosInstance.post('/events', newEvent);
-        const savedEvent = res.data;
+        const savedEvent = await eventApi.createEvent(newEvent);
 
         broadcastEvent(savedEvent);
 

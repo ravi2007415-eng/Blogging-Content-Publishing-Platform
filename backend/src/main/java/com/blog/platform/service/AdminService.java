@@ -10,6 +10,7 @@ public interface AdminService {
     Map<String, Object> getPlatformStats();
     List<UserResponse> getAllUsers();
     UserResponse updateUserRole(Long userId, Role role);
+    UserResponse updateUserEnabled(Long userId, boolean enabled);
     void deleteUser(Long userId);
     void deleteBlog(Long blogId);
 }
