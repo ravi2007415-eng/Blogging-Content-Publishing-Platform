@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useContext } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Heart, MessageSquare, Bookmark, Clock, ArrowUpRight, Image as ImageIcon } from 'lucide-react';
+import { Heart, MessageSquare, Bookmark, Clock, Image as ImageIcon } from 'lucide-react';
 import { formatDate, calculateReadTime } from '../utils/helpers';
 import { AuthContext } from '../context/AuthContext';
 import { blogApi } from '../api/blogApi';
@@ -67,84 +67,67 @@ export const BlogCard = ({ blog, onToggleLike, onToggleBookmark }) => {
 
   const imageUrl = blog.coverImageUrl || blog.coverImage;
   const hasImage = Boolean(imageUrl) && !imgError;
-  const authorName = blog.author?.fullName || blog.author?.name || blog.author?.username || 'Alex Rivera';
+  const authorName = blog.author?.fullName || blog.author?.name || blog.author?.username || 'Keryx Editorial';
   const blogUrl = `/blog/${blog.slug || blog.id}`;
+  const categoryLabel = blog.category
+    ? `${blog.category.name}${blog.subCategoryName && blog.subCategoryName !== 'General' ? ` / ${blog.subCategoryName}` : ''}`
+    : '';
 
   return (
-    <article className="targo-blog-card">
-      {/* 1. Chamfered Card Visual Header */}
-      <div className="targo-blog-media">
-        <Link to={blogUrl} className="card-image-link" tabIndex={-1} aria-label={blog.title}>
-          {hasImage ? (
-            <img
-              src={imageUrl}
-              alt={blog.title}
-              className="targo-blog-img"
-              loading="lazy"
-              onError={() => setImgError(true)}
-            />
-          ) : (
-            <div className="card-image-placeholder" style={{ background: 'transparent', color: '#ffffff' }}>
-              <ImageIcon size={28} style={{ opacity: 0.7 }} />
-              <span className="placeholder-text" style={{ color: 'rgba(255,255,255,0.75)' }}>
-                Editorial Story
-              </span>
-            </div>
-          )}
-        </Link>
-
-        {blog.category && (
-          <span className="targo-blog-pill">
-            {blog.category.name}
-            {blog.subCategoryName && blog.subCategoryName !== 'General'
-              ? ` · ${blog.subCategoryName}`
-              : ''}
+    <article className="kx-story-card">
+      <Link to={blogUrl} className="kx-story-media" tabIndex={-1} aria-hidden="true">
+        {hasImage ? (
+          <img
+            src={imageUrl}
+            alt=""
+            className="kx-story-img"
+            loading="lazy"
+            onError={() => setImgError(true)}
+          />
+        ) : (
+          <span className="kx-story-placeholder">
+            <ImageIcon size={26} />
+            <span>Keryx Story</span>
           </span>
         )}
-      </div>
+        {categoryLabel && <span className="kx-story-cat">{categoryLabel}</span>}
+      </Link>
 
-      {/* 2. Card Body */}
-      <div className="targo-blog-body">
-        <h3 className="targo-blog-title">
-          <Link to={blogUrl} title={blog.title}>
-            <span>{blog.title}</span>
-            <ArrowUpRight size={15} className="title-arrow" />
-          </Link>
+      <div className="kx-story-body">
+        <h3 className="kx-story-title">
+          <Link to={blogUrl}>{blog.title}</Link>
         </h3>
 
-        <p className="targo-blog-summary">{blog.summary}</p>
+        {blog.summary && <p className="kx-story-summary">{blog.summary}</p>}
 
-        {/* 3. Author & Reading Time */}
-        <div className="targo-blog-author-row">
-          <div className="author-meta">
+        <div className="kx-story-meta">
+          <div className="kx-story-author">
             <img
               src={blog.author?.avatarUrl || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=150&q=80'}
-              alt={authorName}
-              className="author-avatar"
+              alt=""
+              className="kx-story-avatar"
               loading="lazy"
               onError={(e) => {
                 e.target.onerror = null;
                 e.target.src = 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=150&q=80';
               }}
             />
-            <div className="author-info">
-              <span className="author-name targo-quant">{authorName}</span>
-              <span className="post-date">{formatDate(blog.createdAt)}</span>
+            <div className="kx-story-author-text">
+              <span className="kx-story-author-name">{authorName}</span>
+              <span className="kx-story-date">{formatDate(blog.createdAt)}</span>
             </div>
           </div>
-
-          <span className="read-time-pill targo-quant">
+          <span className="kx-story-readtime">
             <Clock size={12} />
-            <span>{blog.readTime || calculateReadTime(blog.content)}</span>
+            {blog.readTime || calculateReadTime(blog.content)}
           </span>
         </div>
 
-        {/* 4. Interactive Footer Actions */}
-        <div className="targo-blog-footer">
-          <div className="action-stats">
+        <div className="kx-story-actions">
+          <div className="kx-story-action-group">
             <button
               onClick={handleLikeClick}
-              className={`action-btn ${liked ? 'liked' : ''}`}
+              className={`kx-action-btn ${liked ? 'is-active' : ''}`}
               title={isAuthenticated ? (liked ? 'Unlike post' : 'Like post') : 'Log in to like'}
               type="button"
               aria-label="Like post"
@@ -153,7 +136,7 @@ export const BlogCard = ({ blog, onToggleLike, onToggleBookmark }) => {
               <Heart size={15} fill={liked ? 'currentColor' : 'none'} />
               <span>{likesCount}</span>
             </button>
-            <Link to={`${blogUrl}#comments`} className="action-btn" title="Comments" aria-label="Comments">
+            <Link to={`${blogUrl}#comments`} className="kx-action-btn" title="Comments" aria-label="Comments">
               <MessageSquare size={15} />
               <span>{blog.commentsCount || 0}</span>
             </Link>
@@ -161,7 +144,7 @@ export const BlogCard = ({ blog, onToggleLike, onToggleBookmark }) => {
 
           <button
             onClick={handleBookmarkClick}
-            className={`action-btn bookmark-btn ${bookmarked ? 'bookmarked' : ''}`}
+            className={`kx-action-btn ${bookmarked ? 'is-active' : ''}`}
             title={bookmarked ? 'Remove bookmark' : 'Bookmark post'}
             type="button"
             aria-label="Bookmark"

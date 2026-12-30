@@ -1,4 +1,4 @@
-import React from 'react';
+﻿import React from 'react';
 
 export const SpeedMonogram = ({ size = 22, className = '' }) => {
   return (
@@ -14,12 +14,12 @@ export const SpeedMonogram = ({ size = 22, className = '' }) => {
     >
       <defs>
         <linearGradient id="keryxSpeedGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stopColor="#15bcdf" />
-          <stop offset="100%" stopColor="#0a6f8c" />
+          <stop offset="0%" stopColor="#3aafa9" />
+          <stop offset="100%" stopColor="#2b7a78" />
         </linearGradient>
         <linearGradient id="keryxWingGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stopColor="#3fd0ef" />
-          <stop offset="100%" stopColor="#15bcdf" />
+          <stop offset="0%" stopColor="#6cc3be" />
+          <stop offset="100%" stopColor="#3aafa9" />
         </linearGradient>
       </defs>
 

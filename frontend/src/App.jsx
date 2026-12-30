@@ -30,7 +30,7 @@ export default function App() {
       <ToastNotification />
       <main id="main" tabIndex={-1} className={`main-content ${isHome ? 'main-content--bleed' : ''}`}>
         <Routes>
-          <Route path="/" element={<HomePage searchQuery={searchQuery} />} />
+          <Route path="/" element={<HomePage searchQuery={searchQuery} setSearchQuery={setSearchQuery} />} />
           <Route path="/news" element={<NewsPage />} />
           <Route path="/news/:idOrSlug" element={<NewsDetailPage />} />
           <Route path="/category/:categorySlug" element={<CategorySubDashboardPage />} />

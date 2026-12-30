@@ -109,7 +109,7 @@ export const CategorySubDashboardPage = () => {
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div>
               <h1 className="text-2xl lg:text-3xl font-extrabold text-slate-900 mb-2">
-                {activeSubCategory ? `${currentCategory.name} → ${activeSubCategory.name}` : `${currentCategory.name} Sub-Dashboard`}
+                {activeSubCategory ? `${currentCategory.name} / ${activeSubCategory.name}` : `${currentCategory.name} Stories`}
               </h1>
               <p className="text-sm text-slate-600 max-w-2xl leading-relaxed">
                 {activeSubCategory?.description || currentCategory.description}

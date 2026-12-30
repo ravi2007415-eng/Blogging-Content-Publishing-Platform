@@ -100,7 +100,7 @@ export const NewsPage = () => {
       
       {/* Breaking News Banner Header */}
       {breakingNews.length > 0 && (
-        <div className="bg-white border border-rose-200 rounded-2xl p-6 border-l-4 border-l-rose-500 shadow-sm relative overflow-hidden">
+        <div className="bg-white border border-blue-200 rounded-2xl p-6 border-l-4 border-l-blue-600 shadow-sm relative overflow-hidden">
           <div className="flex justify-between items-center mb-3">
             <div className="flex items-center gap-2">
               <span className="badge badge-pink animate-pulse flex items-center gap-1 font-bold">
@@ -110,7 +110,7 @@ export const NewsPage = () => {
             </div>
             <button
               onClick={() => setPollingActive(!pollingActive)}
-              className={`btn btn-xs ${pollingActive ? 'btn-outline text-emerald-600 border-emerald-200 bg-emerald-50' : 'btn-secondary'} flex items-center gap-1`}
+              className={`btn btn-xs ${pollingActive ? 'btn-outline text-blue-700 border-blue-200 bg-blue-50' : 'btn-secondary'} flex items-center gap-1`}
               title="Toggle live updates"
             >
               <RefreshCw size={11} className={pollingActive ? 'animate-spin' : ''} />

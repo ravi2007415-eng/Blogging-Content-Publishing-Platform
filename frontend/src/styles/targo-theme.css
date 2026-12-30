@@ -1,7 +1,7 @@
 /* =========================================================
    KERYX REFERENCE-INSPIRED VISUAL SYSTEM
    Exact palette, typography, frosted glass nav, chamfered cards/buttons,
-   staircase hero, alternating #f2f1f0 / #ffffff bands, and responsive rules.
+   staircase hero, alternating #def2f1 / #feffff bands, and responsive rules.
    ========================================================= */
 
 .main-content--bleed {
@@ -17,8 +17,8 @@
   top: 0;
   z-index: 200;
   padding: 12px 18px;
-  background: #12212e;
-  color: #ffffff;
+  background: #17252a;
+  color: #feffff;
   font-family: var(--font-heading);
   font-weight: 700;
   font-size: 13px;
@@ -32,21 +32,21 @@
 
 /* ---- Shared Typography & Band Primitives ---- */
 .targo-quant {
-  font-family: 'Quantico', 'Space Grotesk', system-ui, sans-serif;
+  font-family: 'Newsreader Variable', 'Newsreader', Georgia, serif;
 }
 
 .targo-band {
-  background: #f2f1f0;
+  background: #def2f1;
   padding: clamp(64px, 8vw, 112px) 24px;
 }
 
 .targo-band-white {
-  background: #ffffff;
+  background: #feffff;
   padding: clamp(64px, 8vw, 112px) 24px;
 }
 
 .targo-band-bordered {
-  border-top: 1px solid rgba(18, 33, 46, 0.08);
+  border-top: 1px solid rgba(23, 37, 42, 0.08);
 }
 
 .targo-container {
@@ -56,41 +56,41 @@
 }
 
 .targo-eyebrow {
-  font-family: 'Quantico', 'Space Grotesk', system-ui, sans-serif;
+  font-family: 'Newsreader Variable', 'Newsreader', Georgia, serif;
   font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.28em;
   text-transform: uppercase;
-  color: #0a6f8c;
+  color: #1f5f5d;
   margin: 0;
 }
 
 .targo-title {
-  font-family: 'Quantico', 'Space Grotesk', system-ui, sans-serif;
+  font-family: 'Newsreader Variable', 'Newsreader', Georgia, serif;
   font-weight: 700;
   font-size: clamp(40px, 6.4vw, 84px);
   line-height: 1.02;
   letter-spacing: -0.01em;
   text-transform: uppercase;
-  color: #12212e;
+  color: #17252a;
   margin: 14px 0 0;
 }
 
 .targo-title .t-accent {
-  color: #0a6f8c;
+  color: #1f5f5d;
 }
 
 .targo-lead {
-  font-family: 'Space Grotesk', system-ui, -apple-system, sans-serif;
+  font-family: 'Plus Jakarta Sans Variable', 'Plus Jakarta Sans', system-ui, sans-serif;
   font-size: clamp(15px, 1.5vw, 18px);
   line-height: 1.72;
-  color: #3d4653;
+  color: #3c5b5f;
 }
 
 .targo-num {
-  font-family: 'Quantico', 'Space Grotesk', system-ui, sans-serif;
+  font-family: 'Newsreader Variable', 'Newsreader', Georgia, serif;
   font-weight: 700;
-  color: #0a6f8c;
+  color: #1f5f5d;
 }
 
 /* ---- Chamfered Buttons ---- */
@@ -99,13 +99,13 @@
   align-items: center;
   justify-content: center;
   gap: 10px;
-  font-family: 'Quantico', 'Space Grotesk', system-ui, sans-serif;
+  font-family: 'Newsreader Variable', 'Newsreader', Georgia, serif;
   font-weight: 700;
   font-size: 14px;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: #ffffff;
-  background: #12212e;
+  color: #feffff;
+  background: #17252a;
   border: none;
   padding: 15px 30px;
   min-height: 50px;
@@ -117,19 +117,19 @@
 }
 
 .targo-btn:hover {
-  background: #15bcdf;
-  color: #12212e;
+  background: #3aafa9;
+  color: #17252a;
   transform: translateY(-2px);
 }
 
 .targo-btn-cyan {
-  background: #15bcdf;
-  color: #12212e;
+  background: #3aafa9;
+  color: #17252a;
 }
 
 .targo-btn-cyan:hover {
-  background: #12212e;
-  color: #ffffff;
+  background: #17252a;
+  color: #feffff;
 }
 
 .targo-btn-sm {
@@ -141,21 +141,21 @@
 
 /* ---- Chamfered Cards ---- */
 .targo-card {
-  background: #ffffff;
-  border: 1px solid rgba(18, 33, 46, 0.1);
+  background: #feffff;
+  border: 1px solid rgba(23, 37, 42, 0.1);
   clip-path: polygon(22px 0, 100% 0, 100% calc(100% - 22px), calc(100% - 22px) 100%, 0 100%, 0 22px);
   transition: transform 0.22s ease, box-shadow 0.22s ease;
 }
 
 .targo-card:hover {
   transform: translateY(-5px);
-  box-shadow: 0 22px 50px rgba(18, 33, 46, 0.12);
+  box-shadow: 0 22px 50px rgba(23, 37, 42, 0.12);
 }
 
 .targo-card--dark {
-  background: #12212e;
-  border-color: #12212e;
-  color: #ffffff;
+  background: #17252a;
+  border-color: #17252a;
+  color: #feffff;
 }
 
 /* =========================================================
@@ -170,17 +170,17 @@
   gap: clamp(12px, 2vw, 28px);
   margin: clamp(12px, 2vw, 24px) clamp(16px, 4vw, 48px) 0;
   padding: 12px clamp(16px, 3vw, 32px);
-  border-radius: 18px;
+  border-radius: 24px;
   background: linear-gradient(120deg, rgba(255, 255, 255, 0.68), rgba(255, 255, 255, 0.46));
   -webkit-backdrop-filter: blur(22px) saturate(1.8);
   backdrop-filter: blur(22px) saturate(1.8);
   border: 1px solid rgba(255, 255, 255, 0.72);
   box-shadow:
-    0 10px 40px rgba(18, 33, 46, 0.12),
+    0 10px 40px rgba(23, 37, 42, 0.12),
     inset 0 1px 0 rgba(255, 255, 255, 0.75);
-  outline: 1px solid rgba(18, 33, 46, 0.1);
+  outline: 1px solid rgba(23, 37, 42, 0.1);
   outline-offset: -1px;
-  font-family: 'Quantico', 'Space Grotesk', system-ui, sans-serif;
+  font-family: 'Newsreader Variable', 'Newsreader', Georgia, serif;
 }
 
 .targo-logo {
@@ -197,15 +197,15 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  background: #12212e;
-  color: #15bcdf;
+  background: #17252a;
+  color: #3aafa9;
   clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px);
   transition: background 0.2s ease, transform 0.2s ease;
 }
 
 .targo-logo:hover .targo-logo-badge {
-  background: #15bcdf;
-  color: #12212e;
+  background: #3aafa9;
+  color: #17252a;
   transform: translateY(-1px);
 }
 
@@ -217,11 +217,11 @@
   font-weight: 700;
   letter-spacing: 0.04em;
   text-transform: uppercase;
-  color: #12212e;
+  color: #17252a;
 }
 
 .targo-logo-dot {
-  color: #15bcdf;
+  color: #3aafa9;
 }
 
 .targo-links {
@@ -240,7 +240,7 @@
   font-size: clamp(12.5px, 1.05vw, 14.5px);
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: #12212e;
+  color: #17252a;
   background: none;
   border: 0;
   padding: 6px 2px;
@@ -252,7 +252,7 @@
 
 .targo-nav-link:hover,
 .targo-nav-link.active {
-  color: #0a6f8c;
+  color: #1f5f5d;
 }
 
 .targo-nav-right {
@@ -272,7 +272,7 @@
 .targo-nav-search-icon {
   position: absolute;
   left: 11px;
-  color: #3d4653;
+  color: #3c5b5f;
   pointer-events: none;
 }
 
@@ -280,24 +280,24 @@
   width: 170px;
   padding: 8px 12px 8px 32px;
   border-radius: 9999px;
-  border: 1px solid rgba(18, 33, 46, 0.14);
+  border: 1px solid rgba(23, 37, 42, 0.14);
   background: rgba(255, 255, 255, 0.72);
-  font-family: 'Space Grotesk', system-ui, sans-serif;
+  font-family: 'Plus Jakarta Sans Variable', 'Plus Jakarta Sans', system-ui, sans-serif;
   font-size: 13px;
-  color: #12212e;
+  color: #17252a;
   outline: none;
   transition: width 0.2s ease, border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
 }
 
 .targo-nav-search-input::placeholder {
-  color: rgba(61, 70, 83, 0.65);
+  color: rgba(60, 91, 95, 0.65);
 }
 
 .targo-nav-search-input:focus {
   width: 220px;
-  background: #ffffff;
-  border-color: #15bcdf;
-  box-shadow: 0 0 0 3px rgba(21, 188, 223, 0.16);
+  background: #feffff;
+  border-color: #3aafa9;
+  box-shadow: 0 0 0 3px rgba(58, 175, 169, 0.16);
 }
 
 .targo-nav-signin {
@@ -306,14 +306,14 @@
   font-size: 13px;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: #12212e;
+  color: #17252a;
   padding: 10px 12px;
   white-space: nowrap;
   transition: color 0.18s ease;
 }
 
 .targo-nav-signin:hover {
-  color: #0a6f8c;
+  color: #1f5f5d;
 }
 
 .targo-contact-btn {
@@ -321,7 +321,7 @@
   align-items: center;
   gap: 8px;
   border: none;
-  color: #12212e;
+  color: #17252a;
   text-transform: uppercase;
   letter-spacing: 0.12em;
   font-family: inherit;
@@ -336,19 +336,19 @@
 }
 
 .targo-contact-btn:hover {
-  background: #15bcdf;
-  color: #12212e;
+  background: #3aafa9;
+  color: #17252a;
   transform: translateY(-1px);
 }
 
 .targo-contact-btn--primary {
-  background: #15bcdf;
-  color: #12212e;
+  background: #3aafa9;
+  color: #17252a;
 }
 
 .targo-contact-btn--primary:hover {
-  background: #12212e;
-  color: #ffffff;
+  background: #17252a;
+  color: #feffff;
 }
 
 /* Glass Popovers (Categories, Notifications, Account) */
@@ -357,15 +357,15 @@
   top: calc(100% + 14px);
   right: 0;
   z-index: 120;
-  border-radius: 16px;
+  border-radius: 20px;
   background: linear-gradient(125deg, rgba(255, 255, 255, 0.96), rgba(255, 255, 255, 0.88));
   -webkit-backdrop-filter: blur(24px) saturate(1.8);
   backdrop-filter: blur(24px) saturate(1.8);
   border: 1px solid rgba(255, 255, 255, 0.8);
-  box-shadow: 0 18px 46px rgba(18, 33, 46, 0.18);
-  outline: 1px solid rgba(18, 33, 46, 0.1);
+  box-shadow: 0 18px 46px rgba(23, 37, 42, 0.18);
+  outline: 1px solid rgba(23, 37, 42, 0.1);
   outline-offset: -1px;
-  font-family: 'Quantico', 'Space Grotesk', system-ui, sans-serif;
+  font-family: 'Newsreader Variable', 'Newsreader', Georgia, serif;
 }
 
 .targo-cat-popover {
@@ -381,21 +381,21 @@
   align-items: center;
   padding-bottom: 12px;
   margin-bottom: 14px;
-  border-bottom: 1px solid rgba(18, 33, 46, 0.1);
+  border-bottom: 1px solid rgba(23, 37, 42, 0.1);
   font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.18em;
   text-transform: uppercase;
-  color: #3d4653;
+  color: #3c5b5f;
 }
 
 .targo-cat-popover-link {
-  color: #0a6f8c;
+  color: #1f5f5d;
   font-size: 12px;
   letter-spacing: 0.1em;
 }
 .targo-cat-popover-link:hover {
-  color: #15bcdf;
+  color: #3aafa9;
 }
 
 .targo-cat-popover-grid {
@@ -409,11 +409,11 @@
   font-size: 13px;
   font-weight: 700;
   text-transform: uppercase;
-  color: #12212e;
+  color: #17252a;
   margin-bottom: 6px;
 }
 .targo-cat-group-title:hover {
-  color: #0a6f8c;
+  color: #1f5f5d;
 }
 
 .targo-cat-sub-links {
@@ -423,12 +423,12 @@
 }
 
 .targo-cat-sub-link {
-  font-family: 'Space Grotesk', system-ui, sans-serif;
+  font-family: 'Plus Jakarta Sans Variable', 'Plus Jakarta Sans', system-ui, sans-serif;
   font-size: 12.5px;
-  color: #3d4653;
+  color: #3c5b5f;
 }
 .targo-cat-sub-link:hover {
-  color: #0a6f8c;
+  color: #1f5f5d;
 }
 
 .targo-user-btn {
@@ -439,7 +439,7 @@
   background: none;
   padding: 4px;
   cursor: pointer;
-  color: #12212e;
+  color: #17252a;
   font-family: inherit;
 }
 
@@ -448,9 +448,9 @@
   height: 32px;
   border-radius: 50%;
   object-fit: cover;
-  background: #12212e;
-  color: #ffffff;
-  border: 2px solid rgba(21, 188, 223, 0.5);
+  background: #17252a;
+  color: #feffff;
+  border: 2px solid rgba(58, 175, 169, 0.5);
   display: inline-grid;
   place-items: center;
   font-size: 13px;
@@ -477,7 +477,7 @@
   font-weight: 700;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: #0a6f8c;
+  color: #1f5f5d;
 }
 
 .targo-account-menu {
@@ -489,7 +489,7 @@
 
 .targo-account-menu-head {
   padding: 8px 10px 10px;
-  border-bottom: 1px solid rgba(18, 33, 46, 0.1);
+  border-bottom: 1px solid rgba(23, 37, 42, 0.1);
   margin-bottom: 4px;
 }
 
@@ -500,9 +500,9 @@
   width: 100%;
   padding: 9px 11px;
   border: 0;
-  border-radius: 10px;
+  border-radius: 14px;
   background: none;
-  color: #12212e;
+  color: #17252a;
   font-family: inherit;
   font-size: 12.5px;
   font-weight: 700;
@@ -513,8 +513,8 @@
 }
 
 .targo-account-menu-item:hover {
-  background: rgba(10, 111, 140, 0.1);
-  color: #0a6f8c;
+  background: rgba(31, 95, 93, 0.1);
+  color: #1f5f5d;
 }
 
 .targo-account-menu-item--danger:hover {
@@ -527,9 +527,9 @@
   width: 38px;
   height: 38px;
   border-radius: 9999px;
-  border: 1px solid rgba(18, 33, 46, 0.14);
+  border: 1px solid rgba(23, 37, 42, 0.14);
   background: rgba(255, 255, 255, 0.78);
-  color: #12212e;
+  color: #17252a;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -538,9 +538,9 @@
 }
 
 .targo-icon-btn:hover {
-  background: #ffffff;
-  border-color: #15bcdf;
-  color: #0a6f8c;
+  background: #feffff;
+  border-color: #3aafa9;
+  color: #1f5f5d;
 }
 
 .targo-notif-popover {
@@ -552,7 +552,7 @@
 .targo-burger {
   display: none;
   margin-left: auto;
-  background: #12212e;
+  background: #17252a;
   border: none;
   padding: 10px;
   flex-direction: column;
@@ -569,7 +569,7 @@
   display: block;
   width: 20px;
   height: 2px;
-  background: #ffffff;
+  background: #feffff;
 }
 
 .targo-mobile-menu {
@@ -581,19 +581,19 @@
   gap: 14px;
   margin: 10px clamp(16px, 4vw, 48px) 0;
   padding: 18px 20px;
-  border-radius: 18px;
+  border-radius: 24px;
   background: linear-gradient(120deg, rgba(255, 255, 255, 0.9), rgba(255, 255, 255, 0.76));
   -webkit-backdrop-filter: blur(22px) saturate(1.8);
   backdrop-filter: blur(22px) saturate(1.8);
   border: 1px solid rgba(255, 255, 255, 0.78);
-  box-shadow: 0 14px 40px rgba(18, 33, 46, 0.16);
-  outline: 1px solid rgba(18, 33, 46, 0.1);
+  box-shadow: 0 14px 40px rgba(23, 37, 42, 0.16);
+  outline: 1px solid rgba(23, 37, 42, 0.1);
   outline-offset: -1px;
-  font-family: 'Quantico', 'Space Grotesk', system-ui, sans-serif;
+  font-family: 'Newsreader Variable', 'Newsreader', Georgia, serif;
 }
 
 .targo-mobile-link {
-  color: #12212e;
+  color: #17252a;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.08em;
@@ -606,7 +606,7 @@
 }
 
 .targo-mobile-link:hover {
-  color: #0a6f8c;
+  color: #1f5f5d;
 }
 
 @media (max-width: 980px) {
@@ -642,17 +642,17 @@
   background: rgba(255, 255, 255, 0.74);
   -webkit-backdrop-filter: blur(14px);
   backdrop-filter: blur(14px);
-  border: 1px solid rgba(18, 33, 46, 0.12);
-  box-shadow: 0 6px 20px rgba(18, 33, 46, 0.06);
+  border: 1px solid rgba(23, 37, 42, 0.12);
+  box-shadow: 0 6px 20px rgba(23, 37, 42, 0.06);
 }
 
 .targo-ticker-badge {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  background: #12212e;
-  color: #15bcdf;
-  font-family: 'Quantico', system-ui, sans-serif;
+  background: #17252a;
+  color: #3aafa9;
+  font-family: 'Plus Jakarta Sans Variable', 'Plus Jakarta Sans', system-ui, sans-serif;
   font-size: 10px;
   font-weight: 700;
   letter-spacing: 0.16em;
@@ -671,19 +671,19 @@
 }
 
 .targo-ticker-tag {
-  font-family: 'Quantico', system-ui, sans-serif;
+  font-family: 'Plus Jakarta Sans Variable', 'Plus Jakarta Sans', system-ui, sans-serif;
   font-weight: 700;
   font-size: 11px;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: #0a6f8c;
+  color: #1f5f5d;
   flex-shrink: 0;
 }
 
 .targo-ticker-text {
-  font-family: 'Space Grotesk', system-ui, sans-serif;
+  font-family: 'Plus Jakarta Sans Variable', 'Plus Jakarta Sans', system-ui, sans-serif;
   font-size: 13px;
-  color: #3d4653;
+  color: #3c5b5f;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -692,7 +692,7 @@
 .targo-ticker-close {
   background: none;
   border: 0;
-  color: #3d4653;
+  color: #3c5b5f;
   cursor: pointer;
   padding: 4px;
   display: inline-flex;
@@ -700,8 +700,8 @@
   border-radius: 9999px;
 }
 .targo-ticker-close:hover {
-  background: rgba(18, 33, 46, 0.08);
-  color: #12212e;
+  background: rgba(23, 37, 42, 0.08);
+  color: #17252a;
 }
 
 /* =========================================================
@@ -711,9 +711,9 @@
   position: relative;
   min-height: 100svh;
   margin-top: calc(-1 * (var(--targo-nav-h, 88px) + clamp(12px, 2vw, 24px)));
-  background: #f2f1f0;
+  background: #def2f1;
   overflow: hidden;
-  font-family: 'Quantico', 'Space Grotesk', system-ui, sans-serif;
+  font-family: 'Newsreader Variable', 'Newsreader', Georgia, serif;
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -728,9 +728,9 @@
   pointer-events: none;
   background: radial-gradient(
     ellipse 54% 48% at 62% 38%,
-    rgba(21, 188, 223, 0.16) 0%,
-    rgba(18, 33, 46, 0.08) 48%,
-    rgba(18, 33, 46, 0) 74%
+    rgba(58, 175, 169, 0.16) 0%,
+    rgba(23, 37, 42, 0.08) 48%,
+    rgba(23, 37, 42, 0) 74%
   );
 }
 
@@ -750,30 +750,30 @@
 .targo-orbit-ring {
   position: absolute;
   border-radius: 50%;
-  border: 1px solid rgba(18, 33, 46, 0.12);
+  border: 1px solid rgba(23, 37, 42, 0.12);
 }
 
 .targo-orbit-ring--1 {
   width: 92%;
   height: 92%;
   border-style: dashed;
-  border-color: rgba(10, 111, 140, 0.28);
+  border-color: rgba(31, 95, 93, 0.28);
   animation: keryxSpin 46s linear infinite;
 }
 
 .targo-orbit-ring--2 {
   width: 72%;
   height: 72%;
-  border-color: rgba(21, 188, 223, 0.38);
+  border-color: rgba(58, 175, 169, 0.38);
   animation: keryxSpinReverse 32s linear infinite;
 }
 
 .targo-orbit-ring--3 {
   width: 50%;
   height: 50%;
-  background: radial-gradient(circle at 35% 35%, rgba(255, 255, 255, 0.95), rgba(21, 188, 223, 0.16) 65%, rgba(18, 33, 46, 0.08));
-  border: 1px solid rgba(21, 188, 223, 0.45);
-  box-shadow: 0 30px 90px rgba(18, 33, 46, 0.14);
+  background: radial-gradient(circle at 35% 35%, rgba(255, 255, 255, 0.95), rgba(58, 175, 169, 0.16) 65%, rgba(23, 37, 42, 0.08));
+  border: 1px solid rgba(58, 175, 169, 0.45);
+  box-shadow: 0 30px 90px rgba(23, 37, 42, 0.14);
 }
 
 .targo-orbit-card {
@@ -783,9 +783,9 @@
   background: rgba(255, 255, 255, 0.88);
   -webkit-backdrop-filter: blur(16px);
   backdrop-filter: blur(16px);
-  border: 1px solid rgba(18, 33, 46, 0.12);
+  border: 1px solid rgba(23, 37, 42, 0.12);
   clip-path: polygon(16px 0, 100% 0, 100% calc(100% - 16px), calc(100% - 16px) 100%, 0 100%, 0 16px);
-  box-shadow: 0 24px 60px rgba(18, 33, 46, 0.14);
+  box-shadow: 0 24px 60px rgba(23, 37, 42, 0.14);
 }
 
 @keyframes keryxSpin {
@@ -804,9 +804,9 @@
   pointer-events: none;
   background: linear-gradient(
     90deg,
-    rgba(242, 241, 240, 0.96) 0%,
-    rgba(242, 241, 240, 0.72) 58%,
-    rgba(242, 241, 240, 0) 100%
+    rgba(222, 242, 241, 0.96) 0%,
+    rgba(222, 242, 241, 0.72) 58%,
+    rgba(222, 242, 241, 0) 100%
   );
 }
 
@@ -821,12 +821,12 @@
 
 .targo-headline {
   margin: 24px 0 0;
-  font-family: 'Quantico', 'Space Grotesk', system-ui, sans-serif;
+  font-family: 'Newsreader Variable', 'Newsreader', Georgia, serif;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.01em;
   line-height: 0.96;
-  color: #12212e;
+  color: #17252a;
   font-size: min(clamp(34px, 6.8vw, 76px), 8.8vh);
 }
 
@@ -839,7 +839,7 @@
 }
 
 .targo-headline .t-accent {
-  color: #0a6f8c;
+  color: #1f5f5d;
 }
 
 .targo-cta-row {
@@ -851,10 +851,10 @@
 .targo-hero-sub {
   max-width: 540px;
   margin: 0 0 22px;
-  font-family: 'Space Grotesk', system-ui, sans-serif;
+  font-family: 'Plus Jakarta Sans Variable', 'Plus Jakarta Sans', system-ui, sans-serif;
   font-size: clamp(14px, 1.45vw, 17px);
   line-height: 1.65;
-  color: #3d4653;
+  color: #3c5b5f;
 }
 
 .targo-hero-actions {
@@ -868,36 +868,36 @@
   display: inline-flex;
   align-items: center;
   gap: 14px;
-  background: #15bcdf;
-  border: 1px solid #0fa3c2;
-  color: #12212e;
+  background: #3aafa9;
+  border: 1px solid #2b7a78;
+  color: #17252a;
   text-transform: uppercase;
   font-weight: 700;
   letter-spacing: 0.14em;
   padding: 16px 32px;
   font-size: clamp(13px, 1.6vw, 15px);
-  font-family: 'Quantico', system-ui, sans-serif;
+  font-family: 'Plus Jakarta Sans Variable', 'Plus Jakarta Sans', system-ui, sans-serif;
   text-decoration: none;
   clip-path: polygon(0 0, calc(100% - 16px) 0, 100% 16px, 100% 100%, 16px 100%, 0 calc(100% - 16px));
   box-shadow:
-    0 0 0 1px rgba(21, 188, 223, 0.35),
-    0 10px 30px -12px rgba(15, 163, 194, 0.6);
+    0 0 0 1px rgba(58, 175, 169, 0.35),
+    0 10px 30px -12px rgba(43, 122, 120, 0.6);
   transition: background 0.18s ease, transform 0.18s ease, box-shadow 0.18s ease;
 }
 
 .targo-cta:hover {
-  background: #3fd0ef;
+  background: #3aafa9;
   transform: translateY(-2px);
   box-shadow:
-    0 0 0 1px rgba(21, 188, 223, 0.55),
-    0 14px 36px -12px rgba(15, 163, 194, 0.8);
+    0 0 0 1px rgba(58, 175, 169, 0.55),
+    0 14px 36px -12px rgba(43, 122, 120, 0.8);
 }
 
 .targo-cta-dash {
   display: inline-block;
   width: 22px;
   height: 1.5px;
-  background: #12212e;
+  background: #17252a;
 }
 
 /* Trending Searches strip inside hero */
@@ -911,7 +911,7 @@
   background: rgba(255, 255, 255, 0.72);
   -webkit-backdrop-filter: blur(14px);
   backdrop-filter: blur(14px);
-  border: 1px solid rgba(18, 33, 46, 0.1);
+  border: 1px solid rgba(23, 37, 42, 0.1);
   clip-path: polygon(12px 0, 100% 0, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0 100%, 0 12px);
 }
 
@@ -919,33 +919,33 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  font-family: 'Quantico', system-ui, sans-serif;
+  font-family: 'Plus Jakarta Sans Variable', 'Plus Jakarta Sans', system-ui, sans-serif;
   font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.18em;
   text-transform: uppercase;
-  color: #12212e;
+  color: #17252a;
   margin-right: 4px;
 }
 
 .targo-chip {
-  font-family: 'Quantico', system-ui, sans-serif;
+  font-family: 'Plus Jakarta Sans Variable', 'Plus Jakarta Sans', system-ui, sans-serif;
   font-size: 11.5px;
   font-weight: 700;
   letter-spacing: 0.06em;
   text-transform: uppercase;
   padding: 6px 12px;
-  background: #ffffff;
-  color: #12212e;
-  border: 1px solid rgba(18, 33, 46, 0.14);
+  background: #feffff;
+  color: #17252a;
+  border: 1px solid rgba(23, 37, 42, 0.14);
   cursor: pointer;
   transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease;
 }
 
 .targo-chip:hover {
-  background: #15bcdf;
-  color: #12212e;
-  border-color: #15bcdf;
+  background: #3aafa9;
+  color: #17252a;
+  border-color: #3aafa9;
 }
 
 @media (max-width: 768px) {
@@ -1026,8 +1026,8 @@
   display: flex;
   flex-direction: column;
   height: 100%;
-  background: #ffffff;
-  border: 1px solid rgba(18, 33, 46, 0.1);
+  background: #feffff;
+  border: 1px solid rgba(23, 37, 42, 0.1);
   clip-path: polygon(22px 0, 100% 0, 100% calc(100% - 22px), calc(100% - 22px) 100%, 0 100%, 0 22px);
   transition: transform 0.22s ease, box-shadow 0.22s ease;
   overflow: hidden;
@@ -1035,14 +1035,14 @@
 
 .targo-blog-card:hover {
   transform: translateY(-5px);
-  box-shadow: 0 22px 50px rgba(18, 33, 46, 0.12);
+  box-shadow: 0 22px 50px rgba(23, 37, 42, 0.12);
 }
 
 .targo-blog-media {
   position: relative;
   height: 200px;
   overflow: hidden;
-  background: linear-gradient(135deg, #12212e 0%, #1d3a4d 65%, rgba(21, 188, 223, 0.45) 130%);
+  background: linear-gradient(135deg, #17252a 0%, #22383d 65%, rgba(58, 175, 169, 0.45) 130%);
 }
 
 .targo-blog-img {
@@ -1064,12 +1064,12 @@
   border-radius: 9999px;
   background: rgba(255, 255, 255, 0.95);
   padding: 5px 12px;
-  font-family: 'Quantico', system-ui, sans-serif;
+  font-family: 'Plus Jakarta Sans Variable', 'Plus Jakarta Sans', system-ui, sans-serif;
   font-size: 10px;
   font-weight: 700;
   letter-spacing: 0.16em;
   text-transform: uppercase;
-  color: #12212e;
+  color: #17252a;
 }
 
 .targo-blog-body {
@@ -1081,12 +1081,12 @@
 
 .targo-blog-title {
   margin: 0;
-  font-family: 'Quantico', system-ui, sans-serif;
+  font-family: 'Plus Jakarta Sans Variable', 'Plus Jakarta Sans', system-ui, sans-serif;
   font-size: 19px;
   font-weight: 700;
   text-transform: uppercase;
   line-height: 1.25;
-  color: #12212e;
+  color: #17252a;
 }
 
 .targo-blog-title a {
@@ -1098,15 +1098,15 @@
 }
 
 .targo-blog-title a:hover {
-  color: #0a6f8c;
+  color: #1f5f5d;
 }
 
 .targo-blog-summary {
   margin: 10px 0 18px;
-  font-family: 'Space Grotesk', system-ui, sans-serif;
+  font-family: 'Plus Jakarta Sans Variable', 'Plus Jakarta Sans', system-ui, sans-serif;
   font-size: 14.5px;
   line-height: 1.65;
-  color: #3d4653;
+  color: #3c5b5f;
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
@@ -1120,7 +1120,7 @@
   justify-content: space-between;
   gap: 10px;
   padding-top: 14px;
-  border-top: 1px solid rgba(18, 33, 46, 0.08);
+  border-top: 1px solid rgba(23, 37, 42, 0.08);
   margin-bottom: 12px;
 }
 
@@ -1130,10 +1130,10 @@
 }
 
 .targo-filter-hero {
-  background: #f2f1f0;
+  background: #def2f1;
   margin-top: calc(-1 * (var(--targo-nav-h, 88px) + clamp(12px, 2vw, 24px)));
   padding: calc(var(--targo-nav-h, 88px) + 56px) 24px 48px;
-  border-bottom: 1px solid rgba(18, 33, 46, 0.08);
+  border-bottom: 1px solid rgba(23, 37, 42, 0.08);
 }
 
 .targo-blog-footer {
@@ -1141,7 +1141,7 @@
   align-items: center;
   justify-content: space-between;
   padding-top: 10px;
-  border-top: 1px solid rgba(18, 33, 46, 0.06);
+  border-top: 1px solid rgba(23, 37, 42, 0.06);
 }
 
 /* Filter Pills (Quantico uppercase) */
@@ -1152,30 +1152,30 @@
 }
 
 .targo-pill-btn {
-  font-family: 'Quantico', system-ui, sans-serif;
+  font-family: 'Plus Jakarta Sans Variable', 'Plus Jakarta Sans', system-ui, sans-serif;
   font-size: 11.5px;
   font-weight: 700;
   letter-spacing: 0.1em;
   text-transform: uppercase;
   padding: 8px 16px;
-  background: #ffffff;
-  color: #12212e;
-  border: 1px solid rgba(18, 33, 46, 0.14);
+  background: #feffff;
+  color: #17252a;
+  border: 1px solid rgba(23, 37, 42, 0.14);
   cursor: pointer;
   clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px);
   transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease;
 }
 
 .targo-pill-btn:hover {
-  background: rgba(21, 188, 223, 0.14);
-  border-color: #15bcdf;
-  color: #0a6f8c;
+  background: rgba(58, 175, 169, 0.14);
+  border-color: #3aafa9;
+  color: #1f5f5d;
 }
 
 .targo-pill-btn.active {
-  background: #12212e;
-  color: #ffffff;
-  border-color: #12212e;
+  background: #17252a;
+  color: #feffff;
+  border-color: #17252a;
 }
 
 /* Category Hub Card (TargoServices style) */
@@ -1192,24 +1192,24 @@
 }
 
 .targo-service-tag {
-  font-family: 'Quantico', system-ui, sans-serif;
+  font-family: 'Plus Jakarta Sans Variable', 'Plus Jakarta Sans', system-ui, sans-serif;
   font-size: 10px;
   font-weight: 700;
   letter-spacing: 0.16em;
   text-transform: uppercase;
   padding: 4px 10px;
-  background: rgba(21, 188, 223, 0.12);
-  color: #0a6f8c;
+  background: rgba(58, 175, 169, 0.12);
+  color: #1f5f5d;
 }
 
 .targo-service-title {
   margin: 18px 0 0;
-  font-family: 'Quantico', system-ui, sans-serif;
+  font-family: 'Plus Jakarta Sans Variable', 'Plus Jakarta Sans', system-ui, sans-serif;
   font-size: 22px;
   font-weight: 700;
   text-transform: uppercase;
   line-height: 1.15;
-  color: #12212e;
+  color: #17252a;
 }
 
 .targo-service-link {
@@ -1217,16 +1217,16 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  font-family: 'Quantico', system-ui, sans-serif;
+  font-family: 'Plus Jakarta Sans Variable', 'Plus Jakarta Sans', system-ui, sans-serif;
   font-size: 12.5px;
   font-weight: 700;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: #12212e;
+  color: #17252a;
   transition: color 0.18s ease;
 }
 .targo-service-link:hover {
-  color: #15bcdf;
+  color: #3aafa9;
 }
 
 /* Process Steps (TargoProcess style) */
@@ -1236,7 +1236,7 @@
   right: 0;
   top: 40px;
   height: 2px;
-  background: linear-gradient(90deg, #15bcdf 0%, rgba(21, 188, 223, 0.25) 65%, transparent 100%);
+  background: linear-gradient(90deg, #3aafa9 0%, rgba(58, 175, 169, 0.25) 65%, transparent 100%);
   pointer-events: none;
 }
 
@@ -1254,9 +1254,9 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background: #12212e;
-  color: #ffffff;
-  font-family: 'Quantico', system-ui, sans-serif;
+  background: #17252a;
+  color: #feffff;
+  font-family: 'Plus Jakarta Sans Variable', 'Plus Jakarta Sans', system-ui, sans-serif;
   font-size: 16px;
   font-weight: 700;
   clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
@@ -1274,12 +1274,12 @@
   display: flex;
   align-items: flex-start;
   gap: 10px;
-  font-family: 'Quantico', system-ui, sans-serif;
+  font-family: 'Plus Jakarta Sans Variable', 'Plus Jakarta Sans', system-ui, sans-serif;
   font-size: 11.5px;
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: #3d4653;
+  color: #3c5b5f;
 }
 
 .targo-checklist-dot {
@@ -1287,15 +1287,15 @@
   height: 6px;
   margin-top: 5px;
   flex-shrink: 0;
-  background: #15bcdf;
+  background: #3aafa9;
 }
 
 /* =========================================================
    FOOTER (TargoFooter style)
    ========================================================= */
 .targo-footer {
-  border-top: 1px solid rgba(18, 33, 46, 0.1);
-  background: #ffffff;
+  border-top: 1px solid rgba(23, 37, 42, 0.1);
+  background: #feffff;
   padding: 64px 24px 36px;
   margin-top: auto;
 }
@@ -1320,12 +1320,12 @@
 }
 
 .targo-footer-col-title {
-  font-family: 'Quantico', system-ui, sans-serif;
+  font-family: 'Plus Jakarta Sans Variable', 'Plus Jakarta Sans', system-ui, sans-serif;
   font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.22em;
   text-transform: uppercase;
-  color: #3d4653;
+  color: #3c5b5f;
   margin: 0 0 14px;
 }
 
@@ -1339,28 +1339,28 @@
 
 .targo-footer-link {
   display: inline-block;
-  font-family: 'Quantico', system-ui, sans-serif;
+  font-family: 'Plus Jakarta Sans Variable', 'Plus Jakarta Sans', system-ui, sans-serif;
   font-size: 14px;
   font-weight: 700;
-  color: #12212e;
+  color: #17252a;
   transition: color 0.18s ease;
 }
 
 .targo-footer-link:hover {
-  color: #15bcdf;
+  color: #3aafa9;
 }
 
 .targo-footer-bottom {
   margin-top: 44px;
   padding-top: 24px;
-  border-top: 1px solid rgba(18, 33, 46, 0.1);
+  border-top: 1px solid rgba(23, 37, 42, 0.1);
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 14px;
-  font-family: 'Quantico', system-ui, sans-serif;
+  font-family: 'Plus Jakarta Sans Variable', 'Plus Jakarta Sans', system-ui, sans-serif;
   font-size: 13px;
   font-weight: 700;
-  color: #3d4653;
+  color: #3c5b5f;
 }

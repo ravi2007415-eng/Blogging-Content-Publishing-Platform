@@ -3,8 +3,10 @@ import { CategoryContext } from '../context/CategoryContext';
 import { blogApi } from '../api/blogApi';
 import { BlogCard } from '../components/BlogCard';
 import { LiveTicker } from '../components/LiveTicker';
-import { useReveal } from '../hooks/useReveal';
-import { TrendingUp, SearchX, ArrowRight, Loader2 } from 'lucide-react';
+import { formatDate, calculateReadTime } from '../utils/helpers';
+import {
+  TrendingUp, SearchX, ArrowRight, ArrowUpRight, Loader2, Clock, Check
+} from 'lucide-react';
 import { useSearchParams, Link } from 'react-router-dom';
 
 const TRENDING_SEARCHES = [
@@ -22,53 +24,51 @@ const WORKFLOW_STEPS = [
   {
     n: '01',
     t: 'Draft',
-    d: 'Start in the distraction-free Author Studio with structured formatting, tags, and topic mapping.',
-    items: ['Rich editorial workspace', 'Topic & sub-channel tagging', 'Instant draft autosave'],
+    d: 'Write in a focused editor with clear structure, tags, and topic mapping.',
+    items: ['Clean writing workspace', 'Topic and sub-channel tagging', 'Draft autosave'],
   },
   {
     n: '02',
     t: 'Refine',
-    d: 'Preview reading time, cover imagery, and summaries before your article enters the live feed.',
-    items: ['Cover preview & metadata', 'Curated summary snippets', 'Clean typography'],
+    d: 'Preview the reading experience, cover image, and summary before publishing.',
+    items: ['Cover and metadata preview', 'Curated summary snippets', 'Readable typography'],
   },
   {
     n: '03',
     t: 'Publish',
-    d: 'Ship stories straight to category channels, breaking news tickers, and subscriber feeds.',
-    items: ['High-speed Spring API', 'Real-time feed indexing', 'Searchable archives'],
+    d: 'Ship your story straight to its topic channel and the live archive.',
+    items: ['Instant publishing', 'Channel distribution', 'Searchable archive'],
   },
   {
     n: '04',
-    t: 'Amplify',
-    d: 'Build an engaged readership with comments, bookmarks, likes, and community events.',
-    items: ['Reader bookmarks & likes', 'Threaded discussions', 'Channel discovery'],
+    t: 'Grow',
+    d: 'Build a readership with likes, bookmarks, comments, and events.',
+    items: ['Likes and bookmarks', 'Reader discussions', 'Community events'],
   },
 ];
 
-function RevealSection({ id, className, ariaLabel, children }) {
-  const [ref, visible] = useReveal();
-  return (
-    <section
-      id={id}
-      ref={ref}
-      className={`${className} reveal ${visible ? 'in' : ''}`}
-      aria-label={ariaLabel}
-    >
-      {children}
-    </section>
-  );
-}
+const SkeletonCard = () => (
+  <div className="kx-skeleton-card" aria-hidden="true">
+    <div className="kx-skeleton kx-skeleton--media" />
+    <div className="kx-skeleton-body">
+      <div className="kx-skeleton kx-skeleton--line kx-skeleton--w80" />
+      <div className="kx-skeleton kx-skeleton--line kx-skeleton--w60" />
+      <div className="kx-skeleton kx-skeleton--line kx-skeleton--w100" />
+      <div className="kx-skeleton kx-skeleton--line kx-skeleton--w70" />
+    </div>
+  </div>
+);
 
-export const HomePage = ({ searchQuery }) => {
+export const HomePage = ({ searchQuery, setSearchQuery }) => {
   const { categories } = useContext(CategoryContext);
   const [blogs, setBlogs] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [selectedCategory, setSelectedCategory] = useState(null);
-  const [selectedSubCategory, setSelectedSubCategory] = useState(null);
   const [searchParams, setSearchParams] = useSearchParams();
 
-  const urlQuery = searchParams.get('q') || searchQuery || '';
+  const urlQuery = (searchParams.get('q') || searchQuery || '').trim();
+  const isSearch = Boolean(urlQuery);
 
   useEffect(() => {
     const fetchBlogs = async () => {
@@ -92,14 +92,10 @@ export const HomePage = ({ searchQuery }) => {
   const currentCategoryObj = categories.find((c) => c.slug === selectedCategory);
 
   const filteredBlogs = blogs.filter((blog) => {
-    const q = urlQuery.trim().toLowerCase();
+    const q = urlQuery.toLowerCase();
     const matchesCategory = selectedCategory
       ? blog.category?.slug?.toLowerCase() === selectedCategory.toLowerCase() ||
         (currentCategoryObj && blog.category?.name?.toLowerCase() === currentCategoryObj.name.toLowerCase())
-      : true;
-
-    const matchesSubCategory = selectedSubCategory
-      ? blog.subCategoryName?.toLowerCase() === selectedSubCategory.toLowerCase()
       : true;
 
     const matchesSearch = q
@@ -111,389 +107,308 @@ export const HomePage = ({ searchQuery }) => {
         (blog.tags || []).some((t) => (t.name || t || '').toLowerCase().includes(q))
       : true;
 
-    return matchesCategory && matchesSubCategory && matchesSearch;
+    return matchesCategory && matchesSearch;
   });
 
-  const handleTrendingClick = (term) => {
-    setSearchParams({ q: term });
+  const resetFilters = () => {
+    setSelectedCategory(null);
+    setSearchParams({});
+    if (setSearchQuery) setSearchQuery('');
   };
 
-  const isFiltered = Boolean(selectedCategory || urlQuery.trim());
+  const handleTrendingClick = (term) => {
+    setSelectedCategory(null);
+    if (setSearchQuery) setSearchQuery(term);
+    setSearchParams({ q: term });
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const featureBlog = blogs[0];
+  const featureImage = featureBlog?.coverImageUrl || featureBlog?.coverImage;
+  const featureAuthor = featureBlog?.author?.fullName || featureBlog?.author?.name || featureBlog?.author?.username || 'Keryx Editorial';
+  const featureUrl = featureBlog ? `/blog/${featureBlog.slug || featureBlog.id}` : '#latest';
 
   return (
-    <div className="home-page-bleed">
-      {/* 1. HERO BAND (Full-bleed #F2F1F0 starting behind floating glass nav) */}
-      {!isFiltered ? (
-        <section id="home" className="targo-hero" aria-label="Hero">
-          <div className="targo-hero-halo" aria-hidden="true" />
+    <div className="kx-home">
+      {/* 1. HERO */}
+      {!isSearch ? (
+        <section className="kx-hero" aria-label="Featured">
+          <div className="kx-container kx-hero-grid">
+            <div className="kx-hero-copy">
+              <LiveTicker />
 
-          {/* Original Geometric Orbital Editorial Visual */}
-          <div className="targo-hero-visual" aria-hidden="true">
-            <div className="targo-orbit-ring targo-orbit-ring--1" />
-            <div className="targo-orbit-ring targo-orbit-ring--2" />
-            <div className="targo-orbit-ring targo-orbit-ring--3" />
-            <div className="targo-orbit-card">
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '12px' }}>
-                <span className="targo-quant" style={{ fontSize: '10px', fontWeight: 700, letterSpacing: '0.18em', color: '#0a6f8c', textTransform: 'uppercase' }}>
-                  Keryx Pulse
-                </span>
-                <span style={{ width: '8px', height: '8px', borderRadius: '50%', background: '#15bcdf' }} />
+              <p className="kx-kicker">
+                <span className="kx-kicker-line" aria-hidden="true" />
+                A journal for builders and independent thinkers
+              </p>
+
+              <h1 className="kx-hero-title">
+                Ideas worth publishing.
+                <em>Stories worth reading.</em>
+              </h1>
+
+              <p className="kx-hero-sub">
+                Keryx is a modern publication for engineers, researchers, and writers. Read in-depth
+                stories across software, AI, and culture, or publish your own with tools built for
+                serious writing.
+              </p>
+
+              <div className="kx-hero-cta">
+                <Link to="/write" className="kx-btn kx-btn-primary kx-btn-lg">
+                  Start writing <ArrowRight size={16} />
+                </Link>
+                <Link to="/explore" className="kx-btn kx-btn-secondary kx-btn-lg">
+                  Explore stories
+                </Link>
               </div>
-              <div style={{ display: 'grid', gap: '8px' }}>
-                <div style={{ height: '10px', width: '78%', background: '#12212e', opacity: 0.85 }} />
-                <div style={{ height: '8px', width: '56%', background: 'rgba(18,33,46,0.2)' }} />
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '6px', marginTop: '8px' }}>
-                  <div style={{ height: '38px', background: 'rgba(18,33,46,0.06)' }} />
-                  <div style={{ height: '38px', background: 'rgba(21,188,223,0.22)', border: '1px solid rgba(21,188,223,0.5)' }} />
-                  <div style={{ height: '38px', background: 'rgba(18,33,46,0.06)' }} />
-                </div>
-                <div style={{ display: 'flex', alignItems: 'flex-end', gap: '5px', height: '36px', marginTop: '6px' }}>
-                  {[35, 58, 44, 72, 60, 88, 96].map((h, idx) => (
-                    <div
-                      key={idx}
-                      style={{
-                        flex: 1,
-                        height: `${h}%`,
-                        background: idx === 6 ? '#15bcdf' : 'rgba(18, 33, 46, 0.14)',
-                        borderRadius: '2px',
-                      }}
-                    />
+
+              <div className="kx-hero-topics" aria-label="Trending topics">
+                <span className="kx-topics-label">
+                  <TrendingUp size={14} aria-hidden="true" /> Trending
+                </span>
+                <div className="kx-topics-list">
+                  {TRENDING_SEARCHES.slice(0, 6).map((term) => (
+                    <button
+                      key={term}
+                      type="button"
+                      onClick={() => handleTrendingClick(term)}
+                      className="kx-topic-chip"
+                    >
+                      #{term}
+                    </button>
                   ))}
                 </div>
               </div>
             </div>
-          </div>
 
-          <div className="targo-scrim" aria-hidden="true" />
-
-          <div className="targo-hero-inner">
-            <LiveTicker />
-
-            <h1 className="targo-headline">
-              <span className="t-line">Publish</span>
-              <span className="t-line">Your</span>
-              <span className="t-line">Stories</span>
-              <span className="t-line t-indent">And</span>
-              <span className="t-line t-indent">Bold</span>
-              <span className="t-line t-indent t-accent">Ideas</span>
-            </h1>
-
-            <div className="targo-cta-row">
-              <p className="targo-hero-sub">
-                The high-speed digital publication platform for engineers, researchers, and creators
-                across AI, software engineering, cloud systems, science, and culture.
-              </p>
-
-              <div className="targo-hero-actions">
-                <Link to="/write" className="targo-cta">
-                  Start writing <span className="targo-cta-dash" aria-hidden="true" />
-                </Link>
-                <Link to="/explore" className="targo-btn">
-                  Explore channels <span aria-hidden="true">→</span>
-                </Link>
-              </div>
-            </div>
-
-            <div className="targo-trending-bar">
-              <div className="targo-trending-label">
-                <TrendingUp size={14} color="#0a6f8c" />
-                <span>Trending Topics</span>
-              </div>
-              {TRENDING_SEARCHES.map((term) => (
-                <button
-                  key={term}
-                  type="button"
-                  onClick={() => handleTrendingClick(term)}
-                  className="targo-chip"
-                >
-                  #{term}
-                </button>
-              ))}
+            <div className="kx-hero-feature">
+              {loading ? (
+                <div className="kx-feature-card kx-feature-card--loading" aria-hidden="true">
+                  <div className="kx-skeleton kx-skeleton--feature" />
+                </div>
+              ) : featureBlog ? (
+                <article className="kx-feature-card">
+                  <Link to={featureUrl} className="kx-feature-link">
+                    {featureImage ? (
+                      <img src={featureImage} alt="" className="kx-feature-img" />
+                    ) : (
+                      <span className="kx-feature-fallback" aria-hidden="true" />
+                    )}
+                    <span className="kx-feature-scrim" aria-hidden="true" />
+                    <span className="kx-feature-top">
+                      <span className="kx-feature-label">Featured story</span>
+                      {featureBlog.category?.name && (
+                        <span className="kx-feature-cat">{featureBlog.category.name}</span>
+                      )}
+                    </span>
+                    <span className="kx-feature-content">
+                      <span className="kx-feature-title">{featureBlog.title}</span>
+                      <span className="kx-feature-meta">
+                        <span>{featureAuthor}</span>
+                        <span className="kx-meta-dot" aria-hidden="true" />
+                        <span>{formatDate(featureBlog.createdAt)}</span>
+                        <span className="kx-meta-dot" aria-hidden="true" />
+                        <span className="kx-inline-clock">
+                          <Clock size={12} aria-hidden="true" />
+                          {featureBlog.readTime || calculateReadTime(featureBlog.content)}
+                        </span>
+                      </span>
+                    </span>
+                  </Link>
+                </article>
+              ) : (
+                <div className="kx-feature-empty">
+                  <p className="kx-eyebrow">Featured story</p>
+                  <h2>New stories are on the way.</h2>
+                  <p>Be the first to publish. Your story could be featured right here.</p>
+                  <Link to="/write" className="kx-btn kx-btn-primary">
+                    Start writing <ArrowRight size={15} />
+                  </Link>
+                </div>
+              )}
             </div>
           </div>
         </section>
       ) : (
-        <section className="targo-filter-hero" aria-label="Active search or filter">
-          <div className="targo-container">
+        <section className="kx-search-head">
+          <div className="kx-container">
             <LiveTicker />
-            <p className="targo-eyebrow" style={{ marginTop: '24px' }}>
-              {urlQuery ? 'Search Results' : 'Topic Channel'}
-            </p>
-            <h1 className="targo-title" style={{ fontSize: 'clamp(36px, 5vw, 64px)' }}>
-              {urlQuery ? (
-                <>
-                  Results for <span className="t-accent">“{urlQuery}”</span>
-                </>
-              ) : (
-                <>
-                  {currentCategoryObj?.name}
-                  {selectedSubCategory ? (
-                    <>
-                      {' '}
-                      <span className="t-accent">/ {selectedSubCategory}</span>
-                    </>
-                  ) : null}
-                </>
-              )}
+            <p className="kx-eyebrow">Search results</p>
+            <h1 className="kx-search-title">
+              Stories matching <em>&ldquo;{urlQuery}&rdquo;</em>
             </h1>
+            <button type="button" className="kx-text-link kx-text-link--btn" onClick={resetFilters}>
+              Clear search
+            </button>
           </div>
         </section>
       )}
 
-      {/* 2. FEATURED & EDITORIAL STORIES (#FFFFFF) */}
-      {!isFiltered && (
-        <RevealSection
-          id="featured"
-          className="targo-band-white targo-band-bordered"
-          ariaLabel="Featured and editorial stories"
-        >
-          <div className="targo-container">
-            <p className="targo-eyebrow">Curated publications</p>
-            <div className="targo-section-head">
-              <h2 className="targo-title">
-                Featured<br />
-                <span className="t-accent">Stories</span>
+      {/* 2. LATEST STORIES */}
+      <section className="kx-section" id="latest" aria-label="Latest stories">
+        <div className="kx-container">
+          <div className="kx-section-head">
+            <div>
+              <p className="kx-eyebrow">{isSearch ? 'Results' : 'Fresh from the community'}</p>
+              <h2 className="kx-section-title">
+                {isSearch ? 'Matching stories' : 'Latest stories'}
               </h2>
-              <p className="targo-lead" style={{ maxWidth: '380px' }}>
-                Hand-picked technical deep dives, architecture breakdowns, and creator essays.
-              </p>
             </div>
-
-            {loading ? (
-              <div className="targo-lead" style={{ marginTop: '36px', display: 'flex', alignItems: 'center', gap: '10px' }}>
-                <Loader2 size={18} className="animate-spin" />
-                <span>Loading curated stories…</span>
-              </div>
-            ) : (
-              <div className="targo-grid-3">
-                {blogs.slice(0, 3).map((blog) => (
-                  <BlogCard key={`featured-grid-${blog.id}`} blog={blog} />
-                ))}
-              </div>
+            {!isSearch && (
+              <Link to="/explore" className="kx-link-arrow">
+                Browse all stories <ArrowRight size={15} />
+              </Link>
             )}
           </div>
-        </RevealSection>
-      )}
 
-      {/* 3. EDITORIAL SPOTLIGHT (#F2F1F0) */}
-      {!isFiltered && (
-        <RevealSection
-          id="spotlight"
-          className="targo-band targo-band-bordered"
-          ariaLabel="Editorial spotlight"
-        >
-          <div className="targo-container">
-            <p className="targo-eyebrow">Editor recommendations</p>
-            <div className="targo-section-head">
-              <h2 className="targo-title">
-                Editorial<br />
-                <span className="t-accent">Spotlight</span>
-              </h2>
-              <Link to="/news" className="targo-btn targo-btn-cyan">
-                Read Breaking News →
-              </Link>
-            </div>
-            <p className="targo-lead" style={{ marginTop: '20px', maxWidth: '620px' }}>
-              Essential perspectives from engineering leaders, system designers, and independent
-              researchers across the Keryx network.
-            </p>
-
-            <div className="targo-grid-3">
-              {blogs.slice(3, 6).map((blog) => (
-                <BlogCard key={`spotlight-grid-${blog.id}`} blog={blog} />
-              ))}
-            </div>
-          </div>
-        </RevealSection>
-      )}
-
-      {/* 4. LATEST PUBLISHING FEED (#FFFFFF) */}
-      <RevealSection
-        id="feed"
-        className="targo-band-white targo-band-bordered"
-        ariaLabel="Latest publishing feed"
-      >
-        <div className="targo-container">
-          <p className="targo-eyebrow">Live publishing feed</p>
-          <div className="targo-section-head">
-            <h2 className="targo-title">
-              {isFiltered ? (
-                <>
-                  Filtered<br />
-                  <span className="t-accent">Articles</span>
-                </>
-              ) : (
-                <>
-                  Latest<br />
-                  <span className="t-accent">Articles</span>
-                </>
-              )}
-            </h2>
-
-            <div className="targo-filter-pills" role="group" aria-label="Filter articles by category">
+          {!isSearch && categories.length > 0 && (
+            <div className="kx-filter-row" role="group" aria-label="Filter stories by topic">
               <button
                 type="button"
-                onClick={() => {
-                  setSelectedCategory(null);
-                  setSelectedSubCategory(null);
-                }}
-                className={`targo-pill-btn ${!selectedCategory ? 'active' : ''}`}
+                onClick={() => setSelectedCategory(null)}
+                className={`kx-filter-pill ${!selectedCategory ? 'active' : ''}`}
               >
-                All Topics
+                All topics
               </button>
-              {categories.slice(0, 6).map((c) => (
+              {categories.slice(0, 7).map((c) => (
                 <button
-                  key={`cat-pill-${c.id}`}
+                  key={c.id}
                   type="button"
-                  onClick={() => {
-                    setSelectedCategory(c.slug);
-                    setSelectedSubCategory(null);
-                  }}
-                  className={`targo-pill-btn ${selectedCategory === c.slug ? 'active' : ''}`}
+                  onClick={() => setSelectedCategory(c.slug)}
+                  className={`kx-filter-pill ${selectedCategory === c.slug ? 'active' : ''}`}
                 >
                   {c.name}
                 </button>
               ))}
             </div>
-          </div>
+          )}
 
-          {filteredBlogs.length > 0 ? (
-            <div className="targo-grid-3">
+          {loading ? (
+            <div className="kx-story-grid" aria-label="Loading stories">
+              <SkeletonCard />
+              <SkeletonCard />
+              <SkeletonCard />
+            </div>
+          ) : filteredBlogs.length > 0 ? (
+            <div className="kx-story-grid">
               {filteredBlogs.map((blog) => (
                 <BlogCard key={blog.id} blog={blog} />
               ))}
             </div>
           ) : (
-            <div
-              className="targo-card"
-              style={{
-                marginTop: '40px',
-                padding: '56px 24px',
-                textAlign: 'center',
-              }}
-            >
-              <SearchX size={44} color="#0a6f8c" style={{ margin: '0 auto 12px' }} />
-              <h3 className="targo-quant" style={{ fontSize: '22px', textTransform: 'uppercase' }}>
-                {error ? 'Unable to load articles' : 'No articles match your query'}
-              </h3>
-              <p className="targo-lead" style={{ marginTop: '8px', fontSize: '15px' }}>
-                {error || 'Try adjusting your search keywords or selecting another topic channel.'}
+            <div className="kx-empty-state">
+              <span className="kx-empty-icon"><SearchX size={26} /></span>
+              <h3>{error ? 'Unable to load stories' : 'No stories match your search'}</h3>
+              <p>
+                {error || 'Try a different keyword or browse another topic channel. The archive is updated as new stories are published.'}
               </p>
-              <button
-                type="button"
-                className="targo-btn"
-                style={{ marginTop: '22px' }}
-                onClick={() => {
-                  setSelectedCategory(null);
-                  setSelectedSubCategory(null);
-                  setSearchParams({});
-                }}
-              >
-                Reset All Filters
+              <button type="button" className="kx-btn kx-btn-primary" onClick={resetFilters}>
+                {error ? 'Retry' : 'Reset filters'}
               </button>
             </div>
           )}
         </div>
-      </RevealSection>
+      </section>
 
-      {/* 5. EXPLORE CONTENT CHANNELS (#F2F1F0 — TargoServices grid style) */}
-      {!isFiltered && (
-        <RevealSection
-          id="channels"
-          className="targo-band targo-band-bordered"
-          ariaLabel="Explore content channels"
-        >
-          <div className="targo-container">
-            <p className="targo-eyebrow">Content channels</p>
-            <h2 className="targo-title">
-              Explore<br />
-              <span className="t-accent">Topics</span>
-            </h2>
-            <p className="targo-lead" style={{ marginTop: '20px', maxWidth: '620px' }}>
-              Every discipline organized into focused editorial hubs. Follow what matters now and
-              discover adjacent domains as you grow.
-            </p>
+      {/* 3. TOPICS */}
+      {!isSearch && categories.length > 0 && (
+        <section className="kx-section kx-section--soft" aria-label="Browse topics">
+          <div className="kx-container">
+            <div className="kx-section-head">
+              <div>
+                <p className="kx-eyebrow">Browse the library</p>
+                <h2 className="kx-section-title">Find your next read by topic</h2>
+              </div>
+              <p className="kx-section-note">
+                Focused channels curated by editors and written by practitioners.
+              </p>
+            </div>
 
-            <div className="targo-grid-3">
-              {categories.slice(0, 5).map((cat, idx) => (
-                <article key={cat.id} className="targo-card targo-service-card">
-                  <div className="targo-service-head">
-                    <span className="targo-num" style={{ fontSize: '22px' }}>
-                      {String(idx + 1).padStart(2, '0')}
-                    </span>
-                    <span className="targo-service-tag">
-                      {cat.subCategories?.length || 0} Subtopics
-                    </span>
-                  </div>
-                  <h3 className="targo-service-title">{cat.name}</h3>
-                  <p className="targo-lead" style={{ marginTop: '12px', fontSize: '15px', flex: 1 }}>
-                    {cat.description}
-                  </p>
-                  <Link to={`/category/${cat.slug}`} className="targo-service-link">
-                    <span>Explore {cat.name}</span>
-                    <ArrowRight size={15} />
-                  </Link>
-                </article>
-              ))}
-
-              {/* 6th CTA tile matching reference dark card */}
-              <article className="targo-card targo-card--dark targo-service-card" style={{ justifyContent: 'space-between' }}>
-                <div>
-                  <span className="targo-num" style={{ fontSize: '22px', color: '#15bcdf' }}>+</span>
-                  <h3 className="targo-service-title" style={{ color: '#ffffff' }}>
-                    Browse All<br />Channels
-                  </h3>
-                  <p className="targo-lead" style={{ marginTop: '12px', fontSize: '15px', color: 'rgba(255,255,255,0.75)' }}>
-                    Explore all {categories.length} topic hubs, sub-categories, and curated reading
-                    paths across Keryx.
-                  </p>
-                </div>
-                <Link to="/explore" className="targo-btn targo-btn-cyan" style={{ marginTop: '24px' }}>
-                  View all channels <span aria-hidden="true">→</span>
+            <div className="kx-topic-grid">
+              {categories.slice(0, 8).map((cat, idx) => (
+                <Link key={cat.id} to={`/category/${cat.slug}`} className="kx-topic-card">
+                  <span className="kx-topic-index">{String(idx + 1).padStart(2, '0')}</span>
+                  <h3 className="kx-topic-name">{cat.name}</h3>
+                  <p className="kx-topic-desc">{cat.description}</p>
+                  <span className="kx-topic-foot">
+                    <span>{(cat.subCategories || []).length} subtopics</span>
+                    <ArrowUpRight size={16} aria-hidden="true" />
+                  </span>
                 </Link>
-              </article>
+              ))}
             </div>
           </div>
-        </RevealSection>
+        </section>
       )}
 
-      {/* 6. PUBLISHING WORKFLOW (#FFFFFF — TargoProcess 4-step band) */}
-      {!isFiltered && (
-        <RevealSection
-          id="workflow"
-          className="targo-band-white targo-band-bordered"
-          ariaLabel="Publishing workflow"
-        >
-          <div className="targo-container">
-            <p className="targo-eyebrow">How Keryx works</p>
-            <div className="targo-section-head">
-              <h2 className="targo-title">
-                Simple<br />
-                <span className="t-accent">Publishing</span>
-              </h2>
-              <Link to="/write" className="targo-btn">
-                Open Author Studio →
+      {/* 4. NEWSROOM & EVENTS */}
+      {!isSearch && (
+        <section className="kx-section" aria-label="Newsroom and events">
+          <div className="kx-container">
+            <div className="kx-newsroom">
+              <div className="kx-newsroom-copy">
+                <p className="kx-eyebrow kx-eyebrow--light">Newsroom and events</p>
+                <h2 className="kx-newsroom-title">
+                  The world moves fast.
+                  <em>We keep you close.</em>
+                </h2>
+                <p className="kx-newsroom-text">
+                  Breaking stories, sharp briefings, and a calendar of events worth showing up for.
+                  Follow the Keryx newsroom and never read yesterday&rsquo;s news.
+                </p>
+                <div className="kx-newsroom-actions">
+                  <Link to="/news" className="kx-btn kx-btn-accent">
+                    Read the newsroom <ArrowRight size={15} />
+                  </Link>
+                  <Link to="/events" className="kx-btn kx-btn-ghost-light">
+                    Browse events
+                  </Link>
+                </div>
+              </div>
+
+              <dl className="kx-newsroom-stats">
+                <div>
+                  <dt>Published stories</dt>
+                  <dd>{blogs.length > 0 ? `${blogs.length}+` : 'New'}</dd>
+                </div>
+                <div>
+                  <dt>Topic channels</dt>
+                  <dd>{categories.length > 0 ? categories.length : 'New'}</dd>
+                </div>
+                <div>
+                  <dt>Average read</dt>
+                  <dd>5 min</dd>
+                </div>
+              </dl>
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* 5. HOW IT WORKS */}
+      {!isSearch && (
+        <section className="kx-section kx-section--soft" aria-label="How Keryx works">
+          <div className="kx-container">
+            <div className="kx-section-head">
+              <div>
+                <p className="kx-eyebrow">How it works</p>
+                <h2 className="kx-section-title">From first draft to published story</h2>
+              </div>
+              <Link to="/write" className="kx-btn kx-btn-secondary">
+                Open the editor <ArrowRight size={15} />
               </Link>
             </div>
-            <p className="targo-lead" style={{ marginTop: '20px', maxWidth: '580px' }}>
-              From initial outline to live global distribution in four crisp steps.
-            </p>
 
-            <div className="targo-grid-4">
-              <div className="targo-process-line" aria-hidden="true" />
+            <div className="kx-steps">
               {WORKFLOW_STEPS.map((step) => (
-                <article key={step.n} className="targo-card" style={{ padding: '28px', position: 'relative' }}>
-                  <div className="targo-step-badge">{step.n}</div>
-                  <h3 className="targo-quant" style={{ marginTop: '22px', fontSize: '20px', textTransform: 'uppercase' }}>
-                    {step.t}
-                  </h3>
-                  <p className="targo-lead" style={{ marginTop: '10px', fontSize: '14px' }}>
-                    {step.d}
-                  </p>
-                  <ul className="targo-checklist">
+                <article key={step.n} className="kx-step">
+                  <span className="kx-step-num">{step.n}</span>
+                  <h3 className="kx-step-title">{step.t}</h3>
+                  <p className="kx-step-desc">{step.d}</p>
+                  <ul className="kx-step-list">
                     {step.items.map((item) => (
                       <li key={item}>
-                        <span className="targo-checklist-dot" aria-hidden="true" />
+                        <Check size={13} aria-hidden="true" />
                         <span>{item}</span>
                       </li>
                     ))}
@@ -502,7 +417,31 @@ export const HomePage = ({ searchQuery }) => {
               ))}
             </div>
           </div>
-        </RevealSection>
+        </section>
+      )}
+
+      {/* 6. WRITER CTA */}
+      {!isSearch && (
+        <section className="kx-cta-band" aria-label="Start writing">
+          <div className="kx-container kx-cta-inner">
+            <div className="kx-cta-copy">
+              <p className="kx-eyebrow">For writers</p>
+              <h2 className="kx-cta-title">Your next idea deserves a real audience.</h2>
+              <p className="kx-cta-text">
+                Create a free account, open the editor, and publish to readers who care about the
+                same questions you do.
+              </p>
+            </div>
+            <div className="kx-cta-actions">
+              <Link to="/register" className="kx-btn kx-btn-primary kx-btn-lg">
+                Create your account <ArrowRight size={16} />
+              </Link>
+              <Link to="/explore" className="kx-btn kx-btn-secondary kx-btn-lg">
+                See what people read
+              </Link>
+            </div>
+          </div>
+        </section>
       )}
     </div>
   );
