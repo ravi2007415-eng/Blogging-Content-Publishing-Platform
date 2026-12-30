@@ -350,25 +350,37 @@ npm run dev
 
 ---
 
-### 3. Deployment (Vercel + Railway)
+### 3. Deployment (Vercel + Render)
 
-**Backend (Railway)**
-1. Create a Railway project from this GitHub repo and set the service **Root Directory** to `backend`. The included Dockerfile (and `backend/railway.json`) builds the Spring Boot JAR automatically.
-2. Add a **MySQL** database to the project (Railway injects `MYSQLHOST`, `MYSQLPORT`, `MYSQLDATABASE`, `MYSQLUSER`, `MYSQLPASSWORD`).
-3. Set these service variables: `SPRING_PROFILES_ACTIVE=prod`, a strong `JWT_SECRET`, and `APP_CORS_ALLOWED_ORIGINS=https://blogging-content-publishing-platfor-three.vercel.app` (add more comma-separated origins if needed). For Gmail sign-in add `GOOGLE_CLIENT_ID` (same value as the frontend). Optional: `MAIL_USERNAME`, `MAIL_PASSWORD`.
-4. Generate a public domain and verify `GET https://<backend-domain>/api/v1/categories` returns `200`. If the domain is not `blogging-content-publishing-platform-production.up.railway.app`, set `VITE_API_URL=https://<backend-domain>/api/v1` on Vercel.
+**Backend (Render — free Docker web service, no credit card)**
+1. In Render, create a **Web Service** from this GitHub repo:
+   - **Root Directory**: `backend`
+   - **Runtime**: Docker (uses `backend/Dockerfile`)
+   - **Instance Type**: Free
+   - **Health Check Path**: `/api/v1/categories`
+   - Or deploy the included `render.yaml` Blueprint from the repo root.
+2. Set these environment variables:
+   - `SPRING_PROFILES_ACTIVE=dev` (self-contained H2 in-memory database — no external DB needed; demo data is seeded on every start)
+   - `JWT_SECRET=<a long random secret>` (at least 32 bytes)
+   - `APP_CORS_ALLOWED_ORIGINS=https://blogging-content-publishing-platfor-three.vercel.app,http://localhost:5173,http://127.0.0.1:5173`
+   - `JAVA_TOOL_OPTIONS=-XX:MaxRAMPercentage=70.0` (keeps the JVM inside the 512 MB free instance)
+   - For Gmail sign-in add `GOOGLE_CLIENT_ID` (same value as the frontend). Optional: `MAIL_USERNAME`, `MAIL_PASSWORD`.
+3. After the first deploy, verify `GET https://<backend-domain>/api/v1/categories` returns `200`. The default deployed backend is `https://blogging-platform-backend-4m49.onrender.com`.
+4. Free instances spin down after 15 minutes of inactivity and wake up on the next request (first load may take 30–60 seconds). Because the free database is in-memory H2, all data resets whenever the instance restarts.
+5. For persistent data, use a MySQL service instead: set `SPRING_PROFILES_ACTIVE=prod` plus `MYSQLHOST`, `MYSQLPORT`, `MYSQLDATABASE`, `MYSQLUSER`, `MYSQLPASSWORD` (see `application-prod.properties`).
 
 **Frontend (Vercel)**
 1. Import this repo in Vercel with **Root Directory** = `frontend` (framework preset: Vite, build command `npm run build`, output directory `dist`).
-2. Add environment variables pointing at the Railway backend and redeploy:
-   - `VITE_API_URL=https://blogging-content-publishing-platform-production.up.railway.app/api/v1` (or your own backend domain)
+2. Optional environment variables (the production bundle already defaults to the Render backend URL):
+   - `VITE_API_URL=https://<backend-domain>/api/v1` (only needed if you deploy your own backend)
    - `VITE_GOOGLE_CLIENT_ID=<your Google OAuth Web Client ID>` (to show the real "Continue with Google" button)
 3. `frontend/vercel.json` rewrites all routes to `index.html`, so refreshing `/explore`, `/login`, `/admin`, or any blog URL works.
+4. `backend/railway.json` is still included if you prefer deploying the backend on Railway (with MySQL + `SPRING_PROFILES_ACTIVE=prod`).
 
 **Enable "Continue with Google" (Gmail) login**
 1. Open Google Cloud Console -> APIs & Services -> Credentials -> Create Credentials -> OAuth client ID -> **Web application**.
 2. Under **Authorized JavaScript origins** add `https://blogging-content-publishing-platfor-three.vercel.app` and `http://localhost:5173`.
-3. Copy the generated Client ID (ends with `.apps.googleusercontent.com`) and set it as `GOOGLE_CLIENT_ID` on the Railway backend and `VITE_GOOGLE_CLIENT_ID` on Vercel, then redeploy both.
+3. Copy the generated Client ID (ends with `.apps.googleusercontent.com`) and set it as `GOOGLE_CLIENT_ID` on the Render backend and `VITE_GOOGLE_CLIENT_ID` on Vercel, then redeploy both.
 4. The backend verifies every Google ID token with Google (signature, audience, expiry, verified email) before issuing the platform JWT. Without the Client ID the button stays visible but shows a "not configured" hint instead of signing in.
 
 ---
