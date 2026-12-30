@@ -23,7 +23,7 @@ public class Blog {
     @Column(length = 500)
     private String summary;
 
-    @Column(columnDefinition = "LONGTEXT", nullable = false)
+    @Column(columnDefinition = "TEXT", nullable = false)
     private String content;
 
     @Column(name = "cover_image_url", length = 500)
