@@ -93,13 +93,13 @@ export const ExplorePage = () => {
                   <div>
                     <div className="flex justify-between items-center mb-1.5">
                       <h4 className={`font-bold text-base ${isActive ? 'text-blue-700' : 'text-slate-900'}`}>{cat.name}</h4>
-                      <span className="badge badge-primary text-[10px]">{count} Posts</span>
+                      <span className="badge badge-primary text-[10px]">{count} {count === 1 ? 'Post' : 'Posts'}</span>
                     </div>
                     <p className="text-xs text-slate-500 line-clamp-2 leading-relaxed">{cat.description}</p>
                   </div>
                   {(cat.subCategories || []).length > 0 && (
                     <p className="mt-2 text-[11px] font-medium text-slate-400">
-                      {cat.subCategories.length} subtopics
+                      {cat.subCategories.length} {cat.subCategories.length === 1 ? 'subtopic' : 'subtopics'}
                     </p>
                   )}
                 </div>
