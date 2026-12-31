@@ -1,93 +1,98 @@
-import React, { useContext, useState, useEffect, useRef } from 'react';
+﻿import React, { useState, useContext, useEffect, useRef } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { AuthContext } from '../context/AuthContext';
-import { CategoryContext } from '../context/CategoryContext';
+import { ThemeContext } from '../context/ThemeContext';
 import { NotificationContext } from '../context/NotificationContext';
+import { CategoryContext } from '../context/CategoryContext';
+import { formatDate } from '../utils/helpers';
 import {
-  PenSquare, User, LogOut, Bell, Shield, ChevronDown, CheckCheck, Search, Menu, X, Bookmark
+  Bell, User, LogOut, Search, Menu, X, ChevronDown, PenSquare, Shield, Bookmark, Settings, Moon, Sun, Lock, Globe
 } from 'lucide-react';
 import { SpeedMonogram } from './SpeedMonogram';
 import { UserAvatar } from './UserAvatar';
 
 export const Navbar = ({ searchQuery, setSearchQuery }) => {
   const { user, isAuthenticated, logout } = useContext(AuthContext);
+  const { theme, toggleTheme, accountType, setAccountType } = useContext(ThemeContext);
+  const { notifications, unreadCount, markRead, markAllRead } = useContext(NotificationContext);
   const { categories } = useContext(CategoryContext);
-  const { notifications, unreadCount, markAllRead } = useContext(NotificationContext);
-
-  const [userDropdownOpen, setUserDropdownOpen] = useState(false);
-  const [catDropdownOpen, setCatDropdownOpen] = useState(false);
-  const [notifDrawerOpen, setNotifDrawerOpen] = useState(false);
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [localSearch, setLocalSearch] = useState(searchQuery || '');
-
-  const headerRef = useRef(null);
-  const navContainerRef = useRef(null);
-
   const navigate = useNavigate();
   const location = useLocation();
+  const navContainerRef = useRef(null);
+  const [localSearch, setLocalSearch] = useState(searchQuery || '');
+
+  const [catDropdownOpen, setCatDropdownOpen] = useState(false);
+  const [userDropdownOpen, setUserDropdownOpen] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [notifOpen, setNotifOpen] = useState(false);
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  const notifRef = useRef(null);
+  const userMenuRef = useRef(null);
+  const settingsRef = useRef(null);
+  const headerRef = useRef(null);
 
   useEffect(() => {
     setLocalSearch(searchQuery || '');
   }, [searchQuery]);
 
-  // Keep --targo-nav-h in sync for any legacy layout that depends on it.
   useEffect(() => {
-    const el = headerRef.current;
-    if (!el || typeof ResizeObserver === 'undefined') return;
-    const syncNavHeight = () => {
-      document.documentElement.style.setProperty('--targo-nav-h', `${el.offsetHeight}px`);
+    const syncHeaderHeight = () => {
+      const h = headerRef.current?.offsetHeight || 68;
+      document.documentElement.style.setProperty('--header-height', `${h}px`);
     };
-    syncNavHeight();
-    const ro = new ResizeObserver(syncNavHeight);
-    ro.observe(el);
-    return () => ro.disconnect();
-  }, []);
+    syncHeaderHeight();
+    window.addEventListener('resize', syncHeaderHeight);
+    return () => window.removeEventListener('resize', syncHeaderHeight);
+  }, [user, isAuthenticated]);
 
-  // Close popovers and the mobile drawer on Escape, outside click, or desktop resize.
   useEffect(() => {
-    const onKeydown = (e) => {
-      if (e.key === 'Escape') {
-        setCatDropdownOpen(false);
-        setNotifDrawerOpen(false);
-        setUserDropdownOpen(false);
-        setMobileMenuOpen(false);
-      }
+    const onKeyDown = (e) => {
+      if (e.key !== 'Escape') return;
+      setCatDropdownOpen(false);
+      setUserDropdownOpen(false);
+      setNotifOpen(false);
+      setSettingsOpen(false);
+      setMobileMenuOpen(false);
     };
     const onClickOutside = (e) => {
+      if (notifRef.current && !notifRef.current.contains(e.target)) setNotifOpen(false);
+      if (userMenuRef.current && !userMenuRef.current.contains(e.target)) setUserDropdownOpen(false);
+      if (settingsRef.current && !settingsRef.current.contains(e.target)) setSettingsOpen(false);
       if (navContainerRef.current && !navContainerRef.current.contains(e.target)) {
         setCatDropdownOpen(false);
-        setNotifDrawerOpen(false);
-        setUserDropdownOpen(false);
         setMobileMenuOpen(false);
       }
     };
-    const mq = window.matchMedia('(min-width: 1025px)');
-    const onMqChange = (ev) => {
-      if (ev.matches) setMobileMenuOpen(false);
+    const onResize = () => {
+      if (window.matchMedia('(min-width: 981px)').matches) setMobileMenuOpen(false);
     };
-    document.addEventListener('keydown', onKeydown);
+    document.addEventListener('keydown', onKeyDown);
     document.addEventListener('click', onClickOutside);
-    mq.addEventListener('change', onMqChange);
+    window.addEventListener('resize', onResize);
     return () => {
-      document.removeEventListener('keydown', onKeydown);
+      document.removeEventListener('keydown', onKeyDown);
       document.removeEventListener('click', onClickOutside);
-      mq.removeEventListener('change', onMqChange);
+      window.removeEventListener('resize', onResize);
     };
   }, []);
 
   const closeAll = () => {
     setCatDropdownOpen(false);
-    setNotifDrawerOpen(false);
     setUserDropdownOpen(false);
+    setNotifOpen(false);
+    setSettingsOpen(false);
     setMobileMenuOpen(false);
   };
 
   const handleSearchSubmit = (e) => {
     e.preventDefault();
-    if (localSearch && localSearch.trim()) {
-      if (setSearchQuery) setSearchQuery(localSearch.trim());
-      navigate(`/?q=${encodeURIComponent(localSearch.trim())}`);
-      setMobileMenuOpen(false);
+    const term = localSearch.trim();
+    if (setSearchQuery) setSearchQuery(term);
+    setMobileMenuOpen(false);
+    if (term) {
+      navigate(`/?q=${encodeURIComponent(term)}`);
+    } else {
+      navigate('/');
     }
   };
 
@@ -108,77 +113,82 @@ export const Navbar = ({ searchQuery, setSearchQuery }) => {
             aria-label="Keryss home"
             onClick={() => { if (setSearchQuery) setSearchQuery(''); closeAll(); }}
           >
-            <span className="kx-brand-mark"><SpeedMonogram size={18} /></span>
-            <span className="kx-brand-name">Keryss<span className="kx-brand-dot">.</span></span>
+            <span className="kx-brand-mark"><SpeedMonogram size={22} /></span>
+            <span className="kx-brand-name">Keryss</span>
           </Link>
 
           <nav className="kx-nav" aria-label="Primary">
             <Link
               to="/"
               className={`kx-nav-link ${onHome ? 'active' : ''}`}
-              onClick={() => { if (setSearchQuery) setSearchQuery(''); }}
+              onClick={() => { if (setSearchQuery) setSearchQuery(''); closeAll(); }}
             >
               Home
             </Link>
-            <Link to="/explore" className={`kx-nav-link ${onExplore ? 'active' : ''}`}>
-              Explore
-            </Link>
+
             <div className="kx-dropdown">
               <button
                 type="button"
-                className={`kx-nav-link ${catDropdownOpen ? 'open' : ''}`}
-                onClick={() => {
+                className={`kx-nav-link kx-nav-trigger ${onExplore || catDropdownOpen ? 'active' : ''}`}
+                onClick={(e) => {
+                  e.stopPropagation();
                   setCatDropdownOpen(!catDropdownOpen);
-                  setNotifDrawerOpen(false);
                   setUserDropdownOpen(false);
+                  setNotifOpen(false);
+                  setSettingsOpen(false);
                 }}
                 aria-expanded={catDropdownOpen}
-                aria-haspopup="true"
+                aria-haspopup="menu"
               >
-                Categories
-                <ChevronDown size={14} className={`kx-chevron ${catDropdownOpen ? 'rotate' : ''}`} />
+                Explore <ChevronDown size={14} className={`kx-chevron ${catDropdownOpen ? 'open' : ''}`} aria-hidden="true" />
               </button>
 
               {catDropdownOpen && (
-                <div className="kx-popover kx-cat-popover">
-                  <div className="kx-popover-head">
-                    <span>Browse topics</span>
-                    <Link to="/explore" onClick={() => setCatDropdownOpen(false)} className="kx-text-link">
+                <div className="kx-popover kx-popover--cats" role="menu">
+                  <div className="kx-popover-top">
+                    <p className="kx-popover-heading">Explore by topic</p>
+                    <Link to="/explore" onClick={closeAll} className="kx-text-link">
                       View all
                     </Link>
                   </div>
-                  <div className="kx-cat-grid">
-                    {categories.slice(0, 8).map((cat) => (
-                      <div key={cat.id} className="kx-cat-col">
-                        <Link
-                          to={`/category/${cat.slug}`}
-                          className="kx-cat-title"
-                          onClick={() => setCatDropdownOpen(false)}
-                        >
+                  <div className="kx-cats-list">
+                    {categories.map((cat) => (
+                      <div key={cat.id} className="kx-cats-row">
+                        <Link to={`/category/${cat.id}`} onClick={closeAll} className="kx-cats-main" role="menuitem">
                           {cat.name}
                         </Link>
-                        <div className="kx-cat-subs">
-                          {(cat.subCategories || []).slice(0, 3).map((sub) => (
+                        <span className="kx-cats-subs">
+                          {cat.subCategories?.slice(0, 2).map((sub) => (
                             <Link
                               key={sub.id}
-                              to={`/category/${cat.slug}/${sub.slug}`}
-                              className="kx-cat-sub"
-                              onClick={() => setCatDropdownOpen(false)}
+                              to={`/category/${cat.id}?sub=${encodeURIComponent(sub.name)}`}
+                              onClick={closeAll}
+                              className="kx-cats-sub"
+                              role="menuitem"
                             >
                               {sub.name}
                             </Link>
                           ))}
-                        </div>
+                        </span>
                       </div>
                     ))}
                   </div>
                 </div>
               )}
             </div>
-            <Link to="/news" className={`kx-nav-link ${location.pathname.startsWith('/news') ? 'active' : ''}`}>
+
+            <Link
+              to="/news"
+              className={`kx-nav-link ${location.pathname.startsWith('/news') ? 'active' : ''}`}
+              onClick={closeAll}
+            >
               News
             </Link>
-            <Link to="/events" className={`kx-nav-link ${location.pathname.startsWith('/events') ? 'active' : ''}`}>
+            <Link
+              to="/events"
+              className={`kx-nav-link ${location.pathname.startsWith('/events') ? 'active' : ''}`}
+              onClick={closeAll}
+            >
               Events
             </Link>
           </nav>
@@ -199,54 +209,48 @@ export const Navbar = ({ searchQuery, setSearchQuery }) => {
             {isAuthenticated ? (
               <div className="kx-user-group">
                 <Link to="/write" className="kx-btn kx-btn-primary kx-btn-sm kx-write-btn" title="Write a story">
-                  <PenSquare size={14} />
-                  <span>Write</span>
+                  <PenSquare size={15} aria-hidden="true" /> Write
                 </Link>
 
-                <div className="kx-dropdown">
+                <div className="kx-dropdown" ref={notifRef}>
                   <button
                     type="button"
+                    onClick={() => { setNotifOpen(!notifOpen); setUserDropdownOpen(false); setSettingsOpen(false); setCatDropdownOpen(false); }}
                     className="kx-icon-btn"
-                    title="Notifications"
-                    aria-label="Notifications"
-                    onClick={() => {
-                      setNotifDrawerOpen(!notifDrawerOpen);
-                      setCatDropdownOpen(false);
-                      setUserDropdownOpen(false);
-                    }}
+                    aria-label={unreadCount > 0 ? `Notifications, ${unreadCount} unread` : 'Notifications'}
+                    aria-expanded={notifOpen}
+                    aria-haspopup="menu"
                   >
-                    <Bell size={18} />
-                    {unreadCount > 0 && <span className="kx-dot-badge">{unreadCount}</span>}
+                    <Bell size={19} />
+                    {unreadCount > 0 && <span className="kx-badge-dot" aria-hidden="true" />}
                   </button>
-
-                  {notifDrawerOpen && (
-                    <div className="kx-popover kx-notif-popover">
-                      <div className="kx-popover-head">
-                        <span>Notifications</span>
+                  {notifOpen && (
+                    <div className="kx-popover kx-popover--right kx-popover--notif" role="menu">
+                      <div className="kx-popover-top">
+                        <p className="kx-popover-heading">Notifications</p>
                         {unreadCount > 0 && (
-                          <button type="button" onClick={markAllRead} className="kx-text-link kx-text-link--btn">
-                            <CheckCheck size={13} /> Mark all read
-                          </button>
+                          <button type="button" onClick={markAllRead} className="kx-text-link kx-text-link--btn">Mark all read</button>
                         )}
                       </div>
                       <div className="kx-notif-list">
                         {notifications.length === 0 ? (
-                          <p className="kx-empty-note">You are all caught up. No new updates.</p>
+                          <p className="kx-empty-note">You are all caught up.</p>
                         ) : (
-                          notifications.map((n) => (
-                            <Link
+                          notifications.slice(0, 8).map((n) => (
+                            <button
+                              type="button"
                               key={n.id}
-                              to={n.link || '/'}
-                              onClick={() => setNotifDrawerOpen(false)}
-                              className={`kx-notif-item ${!n.read ? 'unread' : ''}`}
+                              className={`kx-notif-item ${!n.read ? 'is-unread' : ''}`}
+                              onClick={() => {
+                                markRead(n.id);
+                                setNotifOpen(false);
+                                if (n.link) navigate(n.link);
+                              }}
                             >
-                              <div className="kx-notif-meta">
-                                <span className="kx-notif-type">{n.type}</span>
-                                <span className="kx-notif-time">{n.timestamp}</span>
-                              </div>
                               <span className="kx-notif-title">{n.title}</span>
                               <span className="kx-notif-msg">{n.message}</span>
-                            </Link>
+                              <span className="kx-notif-time">{formatDate(n.createdAt)}</span>
+                            </button>
                           ))
                         )}
                       </div>
@@ -254,31 +258,19 @@ export const Navbar = ({ searchQuery, setSearchQuery }) => {
                   )}
                 </div>
 
-                <div className="kx-dropdown kx-account-dropdown">
-                  <div className="kx-account-trigger">
-                    <Link
-                      to="/profile"
-                      className="kx-avatar-btn"
-                      aria-label="Open your profile"
-                      onClick={closeAll}
-                    >
-                      <UserAvatar src={user?.avatarUrl} name={displayName} size={34} alt="" />
-                    </Link>
-                    <button
-                      type="button"
-                      className="kx-account-caret"
-                      aria-label="Account menu"
-                      aria-expanded={userDropdownOpen}
-                      onClick={() => {
-                        setUserDropdownOpen(!userDropdownOpen);
-                        setCatDropdownOpen(false);
-                        setNotifDrawerOpen(false);
-                      }}
-                    >
-                      <ChevronDown size={14} className={`kx-chevron ${userDropdownOpen ? 'rotate' : ''}`} />
-                    </button>
-                  </div>
-
+                <div className="kx-dropdown" ref={userMenuRef}>
+                  <button
+                    type="button"
+                    className={`kx-account-trigger ${userDropdownOpen ? 'active' : ''}`}
+                    onClick={() => { setUserDropdownOpen(!userDropdownOpen); setNotifOpen(false); setSettingsOpen(false); setCatDropdownOpen(false); }}
+                    aria-label="Open account menu"
+                    aria-expanded={userDropdownOpen}
+                    aria-haspopup="menu"
+                    title={displayName}
+                  >
+                    <UserAvatar src={user?.avatarUrl} name={displayName} size={32} alt="" />
+                    <ChevronDown size={14} className={`kx-chevron ${userDropdownOpen ? 'open' : ''}`} aria-hidden="true" />
+                  </button>
                   {userDropdownOpen && (
                     <div className="kx-popover kx-account-menu">
                       <Link to="/profile" className="kx-account-head" onClick={() => setUserDropdownOpen(false)}>
@@ -286,7 +278,7 @@ export const Navbar = ({ searchQuery, setSearchQuery }) => {
                         <span className="kx-account-head-text">
                           <span className="kx-account-name">{displayName}</span>
                           <span className="kx-account-email">
-                            {user?.username ? `@${user.username}` : (user?.email || 'reader@keryx.dev')}
+                            {user?.username ? `@${user.username}` : (user?.email || 'reader@keryss.dev')}
                           </span>
                         </span>
                       </Link>
@@ -318,11 +310,104 @@ export const Navbar = ({ searchQuery, setSearchQuery }) => {
                     </div>
                   )}
                 </div>
+
+                <div className="kx-dropdown" ref={settingsRef}>
+                  <button
+                    type="button"
+                    className={`kx-icon-btn kx-settings-btn ${settingsOpen ? 'active' : ''}`}
+                    onClick={() => { setSettingsOpen(!settingsOpen); setUserDropdownOpen(false); setNotifOpen(false); setCatDropdownOpen(false); }}
+                    aria-label="Settings menu"
+                    aria-expanded={settingsOpen}
+                    aria-haspopup="menu"
+                    title="Settings"
+                  >
+                    <Menu size={20} />
+                  </button>
+                  {settingsOpen && (
+                    <div className="kx-popover kx-popover--right kx-settings-menu" role="menu">
+                      <div className="kx-popover-top">
+                        <p className="kx-popover-heading">Settings</p>
+                      </div>
+
+                      <button type="button" className="kx-menu-item" onClick={() => { setSettingsOpen(false); navigate('/profile'); }}>
+                        <Settings size={15} /> Manage profile
+                      </button>
+
+                      <button type="button" className="kx-menu-item" onClick={toggleTheme}>
+                        {theme === 'dark' ? <Sun size={15} /> : <Moon size={15} />}
+                        {theme === 'dark' ? 'Light mode' : 'Dark mode'}
+                      </button>
+
+                      <div className="kx-menu-section">
+                        <p className="kx-menu-section-label">Account type</p>
+                        <div className="kx-account-type-row">
+                          <button
+                            type="button"
+                            className={`kx-account-type-btn ${accountType === 'public' ? 'active' : ''}`}
+                            onClick={() => setAccountType('public')}
+                          >
+                            <Globe size={14} /> Public
+                          </button>
+                          <button
+                            type="button"
+                            className={`kx-account-type-btn ${accountType === 'private' ? 'active' : ''}`}
+                            onClick={() => setAccountType('private')}
+                          >
+                            <Lock size={14} /> Private
+                          </button>
+                        </div>
+                        <p className="kx-menu-hint">
+                          {accountType === 'private' ? 'Private account selected. Only you can manage your profile details here.' : 'Public account selected. Your profile is visible to readers.'}
+                        </p>
+                      </div>
+
+                      <Link to="/profile?tab=saved" className="kx-menu-item" onClick={() => setSettingsOpen(false)}>
+                        <Bookmark size={15} /> Saved articles
+                      </Link>
+                      <Link to="/profile?tab=liked" className="kx-menu-item" onClick={() => setSettingsOpen(false)}>
+                        <HeartIcon /> Liked articles
+                      </Link>
+                      <Link to="/profile?tab=commented" className="kx-menu-item" onClick={() => setSettingsOpen(false)}>
+                        <CommentIcon /> Commented articles
+                      </Link>
+                    </div>
+                  )}
+                </div>
               </div>
             ) : (
               <div className="kx-guest-actions">
                 <Link to="/login" className="kx-signin-link">Sign in</Link>
                 <Link to="/register" className="kx-btn kx-btn-primary kx-btn-sm">Get started</Link>
+                <div className="kx-dropdown" ref={settingsRef}>
+                  <button
+                    type="button"
+                    className={`kx-icon-btn kx-settings-btn ${settingsOpen ? 'active' : ''}`}
+                    onClick={() => { setSettingsOpen(!settingsOpen); setCatDropdownOpen(false); }}
+                    aria-label="Settings menu"
+                    aria-expanded={settingsOpen}
+                    aria-haspopup="menu"
+                    title="Settings"
+                  >
+                    <Menu size={20} />
+                  </button>
+                  {settingsOpen && (
+                    <div className="kx-popover kx-popover--right kx-settings-menu" role="menu">
+                      <div className="kx-popover-top"><p className="kx-popover-heading">Settings</p></div>
+                      <button type="button" className="kx-menu-item" onClick={toggleTheme}>
+                        {theme === 'dark' ? <Sun size={15} /> : <Moon size={15} />}
+                        {theme === 'dark' ? 'Light mode' : 'Dark mode'}
+                      </button>
+                      <div className="kx-menu-section">
+                        <p className="kx-menu-section-label">Account type</p>
+                        <div className="kx-account-type-row">
+                          <button type="button" className={`kx-account-type-btn ${accountType === 'public' ? 'active' : ''}`} onClick={() => setAccountType('public')}><Globe size={14} /> Public</button>
+                          <button type="button" className={`kx-account-type-btn ${accountType === 'private' ? 'active' : ''}`} onClick={() => setAccountType('private')}><Lock size={14} /> Private</button>
+                        </div>
+                      </div>
+                      <Link to="/login" className="kx-menu-item" onClick={() => setSettingsOpen(false)}><User size={15} /> Sign in to manage profile</Link>
+                    </div>
+                  )}
+                </div>
               </div>
             )}
 
@@ -354,15 +439,24 @@ export const Navbar = ({ searchQuery, setSearchQuery }) => {
           </form>
 
           <div className="kx-mobile-links">
-            <Link to="/" className="kx-mobile-link" onClick={() => { setMobileMenuOpen(false); if (setSearchQuery) setSearchQuery(''); }}>Home</Link>
+            <Link to="/" className="kx-mobile-link" onClick={() => { closeAll(); if (setSearchQuery) setSearchQuery(''); }}>Home</Link>
             <Link to="/explore" className="kx-mobile-link" onClick={closeAll}>Explore</Link>
             <Link to="/news" className="kx-mobile-link" onClick={closeAll}>News</Link>
             <Link to="/events" className="kx-mobile-link" onClick={closeAll}>Events</Link>
           </div>
 
+          <div className="kx-mobile-links kx-mobile-links--bordered">
+            <p className="kx-mobile-section-title">Settings</p>
+            <Link to="/profile" className="kx-mobile-link" onClick={closeAll}>Manage profile</Link>
+            <button type="button" className="kx-mobile-link kx-mobile-link-btn" onClick={toggleTheme}>{theme === 'dark' ? 'Light mode' : 'Dark mode'}</button>
+            <button type="button" className="kx-mobile-link kx-mobile-link-btn" onClick={() => setAccountType(accountType === 'private' ? 'public' : 'private')}>Account type: {accountType === 'private' ? 'Private' : 'Public'} (tap to change)</button>
+            <Link to="/profile?tab=saved" className="kx-mobile-link" onClick={closeAll}>Saved articles</Link>
+            <Link to="/profile?tab=liked" className="kx-mobile-link" onClick={closeAll}>Liked articles</Link>
+            <Link to="/profile?tab=commented" className="kx-mobile-link" onClick={closeAll}>Commented articles</Link>
+          </div>
+
           {isAuthenticated ? (
             <div className="kx-mobile-links kx-mobile-links--bordered">
-              <Link to="/profile" className="kx-mobile-link" onClick={closeAll}>Profile</Link>
               <Link to="/write" className="kx-mobile-link" onClick={closeAll}>Write a story</Link>
               <Link to="/dashboard" className="kx-mobile-link" onClick={closeAll}>Author Studio</Link>
               <Link to="/user" className="kx-mobile-link" onClick={closeAll}>Reading List</Link>
@@ -386,5 +480,12 @@ export const Navbar = ({ searchQuery, setSearchQuery }) => {
     </div>
   );
 };
+
+const HeartIcon = () => (
+  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+);
+const CommentIcon = () => (
+  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+);
 
 export default Navbar;

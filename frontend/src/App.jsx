@@ -3,6 +3,7 @@ import { Routes, Route, useLocation } from 'react-router-dom';
 import { Navbar } from './components/Navbar';
 import { Footer } from './components/Footer';
 import { ToastNotification } from './components/ToastNotification';
+import { ScrollToTop } from './components/ScrollToTop';
 import { HomePage } from './pages/HomePage';
 import { CategorySubDashboardPage } from './pages/CategorySubDashboardPage';
 import { EventsPage } from './pages/EventsPage';
@@ -26,6 +27,7 @@ export default function App() {
 
   return (
     <div className="app-layout grain">
+      <ScrollToTop />
       <Navbar searchQuery={searchQuery} setSearchQuery={setSearchQuery} />
       <ToastNotification />
       <main id="main" tabIndex={-1} className={`main-content ${isHome ? 'main-content--bleed' : ''}`}>

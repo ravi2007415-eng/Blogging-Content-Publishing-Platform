@@ -1,4 +1,4 @@
-import axiosInstance from './axiosConfig';
+﻿import axiosInstance from './axiosConfig';
 
 export const bookmarkApi = {
   toggleBookmark: async (blogId) => {
@@ -7,6 +7,14 @@ export const bookmarkApi = {
   },
   getMyBookmarks: async () => {
     const res = await axiosInstance.get('/bookmarks/my-bookmarks');
+    return res.data;
+  },
+  getMyLiked: async () => {
+    const res = await axiosInstance.get('/blogs/liked');
+    return res.data;
+  },
+  getMyCommented: async () => {
+    const res = await axiosInstance.get('/blogs/commented');
     return res.data;
   },
 };

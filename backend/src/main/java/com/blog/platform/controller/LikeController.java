@@ -1,10 +1,12 @@
 package com.blog.platform.controller;
 
+import com.blog.platform.dto.BlogResponse;
 import com.blog.platform.service.LikeService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
 import java.util.Map;
 
 @RestController
@@ -29,5 +31,10 @@ public class LikeController {
         Long totalLikes = likeService.getLikeCount(blogId);
         boolean liked = authentication != null && likeService.isLikedByUser(blogId, authentication.getName());
         return ResponseEntity.ok(Map.of("totalLikes", totalLikes, "liked", liked));
+    }
+
+    @GetMapping("/liked")
+    public ResponseEntity<List<BlogResponse>> getMyLikedBlogs(Authentication authentication) {
+        return ResponseEntity.ok(likeService.getLikedBlogsByUser(authentication.getName()));
     }
 }

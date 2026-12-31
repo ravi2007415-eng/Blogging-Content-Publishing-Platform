@@ -1,4 +1,4 @@
-import React from 'react';
+﻿import React from 'react';
 import { Link } from 'react-router-dom';
 import { SpeedMonogram } from './SpeedMonogram';
 
@@ -9,8 +9,8 @@ export const Footer = () => {
         <div className="kx-footer-grid">
           <div className="kx-footer-brand">
             <Link to="/" className="kx-footer-logo" aria-label="Keryss home">
-              <span className="kx-footer-mark"><SpeedMonogram size={18} /></span>
-              <span className="kx-footer-name">Keryss<span>.</span></span>
+              <span className="kx-footer-mark"><SpeedMonogram size={22} /></span>
+              <span className="kx-footer-name">Keryss</span>
             </Link>
             <p className="kx-footer-tagline">Ideas worth publishing. Stories worth reading.</p>
             <p className="kx-footer-about">
@@ -51,7 +51,7 @@ export const Footer = () => {
         </div>
 
         <div className="kx-footer-bottom">
-          <p>© {new Date().getFullYear()} Keryx Publishing Platform. All rights reserved.</p>
+          <p>Â(c) {new Date().getFullYear()} Keryss Publishing Platform. All rights reserved.</p>
           <p className="kx-footer-built">Built with Spring Boot, React, and PostgreSQL</p>
         </div>
       </div>
@@ -60,3 +60,4 @@ export const Footer = () => {
 };
 
 export default Footer;
+

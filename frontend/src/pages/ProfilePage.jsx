@@ -1,5 +1,5 @@
 import React, { useContext, useState, useEffect, useCallback, useRef, useMemo } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { AuthContext } from '../context/AuthContext';
 import { blogApi } from '../api/blogApi';
 import { bookmarkApi } from '../api/bookmarkApi';
@@ -33,6 +33,8 @@ export const ProfilePage = () => {
   const [publicProfile, setPublicProfile] = useState(null);
   const [blogs, setBlogs] = useState([]);
   const [bookmarks, setBookmarks] = useState([]);
+  const [likedBlogs, setLikedBlogs] = useState([]);
+  const [commentedBlogs, setCommentedBlogs] = useState([]);
   const [activeTab, setActiveTab] = useState('stories');
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState('');
@@ -57,13 +59,19 @@ export const ProfilePage = () => {
   }, [previewUrl]);
 
   useEffect(() => {
+    const tab = searchParams.get('tab');
+    if (isSelf && ['stories','saved','liked','commented'].includes(tab)) setActiveTab(tab);
+    else if (!isSelf) setActiveTab('stories');
+  }, [searchParams, isSelf]);
+
+  useEffect(() => {
     setEditing(false);
     setPendingFile(null);
     setPreviewUrl('');
     setRemovePhoto(false);
     setPhotoError('');
     setSaveMessage({ type: '', text: '' });
-    setActiveTab('stories');
+    if (!searchParams.get('tab')) setActiveTab('stories');
   }, [routeUsername]);
 
   const fetchData = useCallback(async () => {
@@ -81,9 +89,11 @@ export const ProfilePage = () => {
     setProfileMissing(false);
 
     if (isSelf) {
-      const [blogsResult, bookmarksResult] = await Promise.allSettled([
+      const [blogsResult, bookmarksResult, likedResult, commentedResult] = await Promise.allSettled([
         blogApi.getMyBlogs(),
         bookmarkApi.getMyBookmarks(),
+        bookmarkApi.getMyLiked(),
+        bookmarkApi.getMyCommented(),
       ]);
 
       if (blogsResult.status === 'fulfilled') {
@@ -93,11 +103,9 @@ export const ProfilePage = () => {
         setLoadError(blogsResult.reason?.response?.data?.message || 'Failed to load your stories.');
       }
 
-      if (bookmarksResult.status === 'fulfilled') {
-        setBookmarks(Array.isArray(bookmarksResult.value) ? bookmarksResult.value : []);
-      } else {
-        setBookmarks([]);
-      }
+      setBookmarks(bookmarksResult.status === 'fulfilled' && Array.isArray(bookmarksResult.value) ? bookmarksResult.value : []);
+      setLikedBlogs(likedResult.status === 'fulfilled' && Array.isArray(likedResult.value) ? likedResult.value : []);
+      setCommentedBlogs(commentedResult.status === 'fulfilled' && Array.isArray(commentedResult.value) ? commentedResult.value : []);
     } else {
       setPublicProfile(null);
       const [profileResult, blogsResult] = await Promise.allSettled([
@@ -309,7 +317,8 @@ export const ProfilePage = () => {
   const joined = formatJoinedDate(profile.createdAt);
   const storyCount = publishedStories.length;
   const editPhotoSrc = previewUrl || (removePhoto ? '' : profile.avatarUrl);
-  const renderedList = activeTab === 'saved' ? bookmarks : blogs;
+  const renderedList = activeTab === 'saved' ? bookmarks : activeTab === 'liked' ? likedBlogs : activeTab === 'commented' ? commentedBlogs : blogs;
+  const selectTab = (tab) => { setActiveTab(tab); if (isSelf) setSearchParams(tab === 'stories' ? {} : { tab }); };
   const storiesError = activeTab === 'stories' && isSelf && loadError && blogs.length === 0;
 
   return (
@@ -590,23 +599,25 @@ export const ProfilePage = () => {
       )}
 
       <nav className="kx-profile-tabs" aria-label="Profile content">
-        <button
-          type="button"
-          className={`kx-profile-tab ${activeTab === 'stories' ? 'is-active' : ''}`}
-          onClick={() => setActiveTab('stories')}
-        >
+        <button type="button" className={`kx-profile-tab ${activeTab === 'stories' ? 'is-active' : ''}`} onClick={() => selectTab('stories')}>
           <FileText size={15} />
           <span>{isSelf ? `My stories (${blogs.length})` : `Stories (${blogs.length})`}</span>
         </button>
         {isSelf && (
-          <button
-            type="button"
-            className={`kx-profile-tab ${activeTab === 'saved' ? 'is-active' : ''}`}
-            onClick={() => setActiveTab('saved')}
-          >
-            <Bookmark size={15} />
-            <span>Saved ({bookmarks.length})</span>
-          </button>
+          <>
+            <button type="button" className={`kx-profile-tab ${activeTab === 'saved' ? 'is-active' : ''}`} onClick={() => selectTab('saved')}>
+              <Bookmark size={15} />
+              <span>Saved ({bookmarks.length})</span>
+            </button>
+            <button type="button" className={`kx-profile-tab ${activeTab === 'liked' ? 'is-active' : ''}`} onClick={() => selectTab('liked')}>
+              <Heart size={15} />
+              <span>Liked ({likedBlogs.length})</span>
+            </button>
+            <button type="button" className={`kx-profile-tab ${activeTab === 'commented' ? 'is-active' : ''}`} onClick={() => selectTab('commented')}>
+              <MessageSquare size={15} />
+              <span>Commented ({commentedBlogs.length})</span>
+            </button>
+          </>
         )}
       </nav>
 
@@ -614,16 +625,14 @@ export const ProfilePage = () => {
         {loading ? (
           <div className="kx-profile-loading">
             <Loader2 size={20} className="animate-spin" />
-            <span>Loading {activeTab === 'saved' ? 'saved stories' : 'stories'}...</span>
+            <span>Loading {activeTab === 'saved' ? 'saved stories' : activeTab === 'liked' ? 'liked stories' : activeTab === 'commented' ? 'commented stories' : 'stories'}...</span>
           </div>
         ) : storiesError ? (
           <div className="kx-profile-empty">
             <AlertCircle size={24} />
             <h3>Could not load stories</h3>
             <p>{loadError}</p>
-            <button type="button" className="kx-btn kx-btn-primary" onClick={fetchData}>
-              Try again
-            </button>
+            <button type="button" className="kx-btn kx-btn-primary" onClick={fetchData}>Try again</button>
           </div>
         ) : renderedList.length === 0 ? (
           activeTab === 'saved' ? (
@@ -633,15 +642,26 @@ export const ProfilePage = () => {
               <p>Tap the bookmark icon on any story to keep it here for later.</p>
               <Link to="/explore" className="kx-btn kx-btn-primary">Explore stories</Link>
             </div>
+          ) : activeTab === 'liked' ? (
+            <div className="kx-profile-empty">
+              <Heart size={24} />
+              <h3>No liked articles yet</h3>
+              <p>Stories you like will appear here.</p>
+              <Link to="/explore" className="kx-btn kx-btn-primary">Explore stories</Link>
+            </div>
+          ) : activeTab === 'commented' ? (
+            <div className="kx-profile-empty">
+              <MessageSquare size={24} />
+              <h3>No commented articles yet</h3>
+              <p>Stories you comment on will appear here.</p>
+              <Link to="/explore" className="kx-btn kx-btn-primary">Explore stories</Link>
+            </div>
           ) : isSelf ? (
             <div className="kx-profile-empty">
               <FileText size={24} />
               <h3>No stories yet</h3>
               <p>Your published and draft stories will appear here once you start writing.</p>
-              <Link to="/write" className="kx-btn kx-btn-primary">
-                <PenSquare size={15} />
-                <span>Write your first story</span>
-              </Link>
+              <Link to="/write" className="kx-btn kx-btn-primary"><PenSquare size={15} /><span>Write your first story</span></Link>
             </div>
           ) : (
             <div className="kx-profile-empty">

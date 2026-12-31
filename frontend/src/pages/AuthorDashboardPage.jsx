@@ -1,4 +1,4 @@
-﻿import React, { useState, useContext, useEffect, useCallback } from 'react';
+import React, { useState, useContext, useEffect, useCallback } from 'react';
 import { CategoryContext } from '../context/CategoryContext';
 import { NotificationContext } from '../context/NotificationContext';
 import { AuthContext } from '../context/AuthContext';
@@ -271,15 +271,15 @@ export const AuthorDashboardPage = () => {
           HEADER
       ========================================================== */}
       <section className="relative overflow-hidden bg-slate-950 rounded-2xl border border-slate-800 shadow-xl">
-        <div className="absolute inset-0 bg-gradient-to-br from-blue-950/70 via-slate-950 to-slate-950" />
+        <div className="absolute inset-0 bg-gradient-to-br from-[#173536]/80 via-slate-950 to-slate-950" />
 
-        <div className="absolute right-0 top-0 h-72 w-72 rounded-full bg-blue-600/10 blur-3xl" />
-        <div className="absolute left-1/3 bottom-0 h-40 w-40 rounded-full bg-indigo-500/10 blur-3xl" />
+        <div className="absolute right-0 top-0 h-72 w-72 rounded-full bg-[#3aafa9]/10 blur-3xl" />
+        <div className="absolute left-1/3 bottom-0 h-40 w-40 rounded-full bg-[#2b7a78]/10 blur-3xl" />
 
         <div className="relative px-6 py-8 lg:px-10 lg:py-10">
           <div className="max-w-3xl">
 
-            <div className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-blue-300 mb-4">
+            <div className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#9fd3cf] mb-4">
               <PenSquare size={15} />
               <span>Author Studio</span>
             </div>
@@ -294,12 +294,12 @@ export const AuthorDashboardPage = () => {
             </p>
 
             <div className="mt-6 flex flex-wrap gap-3 text-xs text-slate-300">
-              <div className="inline-flex items-center gap-2 border border-slate-700 bg-slate-900/60 rounded-lg px-3 py-2">
+              <div className="inline-flex items-center gap-2 border border-slate-700 bg-[#17252a]/60 rounded-lg px-3 py-2">
                 <FileText size={14} />
                 <span>{myArticles.length} Articles</span>
               </div>
 
-              <div className="inline-flex items-center gap-2 border border-slate-700 bg-slate-900/60 rounded-lg px-3 py-2">
+              <div className="inline-flex items-center gap-2 border border-slate-700 bg-[#17252a]/60 rounded-lg px-3 py-2">
                 <Calendar size={14} />
                 <span>{myEvents.length} Events</span>
               </div>
@@ -333,7 +333,7 @@ export const AuthorDashboardPage = () => {
 
           <Link
             to="/login"
-            className="inline-flex items-center justify-center gap-2 rounded-lg bg-slate-900 px-4 py-2.5 text-xs font-semibold text-white hover:bg-slate-800 transition"
+            className="inline-flex items-center justify-center gap-2 rounded-lg bg-[#17252a] px-4 py-2.5 text-xs font-semibold text-white hover:bg-slate-800 transition"
           >
             <LogIn size={14} />
             Log In
@@ -434,7 +434,7 @@ export const AuthorDashboardPage = () => {
                 </div>
 
                 <div>
-                  <p className="text-sm font-bold text-slate-900">
+                  <p className="text-sm font-bold text-slate-900 kx-page-title-classic">
                     Article / Blog
                   </p>
                   <p className="text-xs text-slate-500 mt-0.5">
@@ -463,7 +463,7 @@ export const AuthorDashboardPage = () => {
                 </div>
 
                 <div>
-                  <p className="text-sm font-bold text-slate-900">
+                  <p className="text-sm font-bold text-slate-900 kx-page-title-classic">
                     Upcoming Event
                   </p>
                   <p className="text-xs text-slate-500 mt-0.5">
@@ -528,17 +528,49 @@ export const AuthorDashboardPage = () => {
             {/* Form */}
             <form
               onSubmit={handlePublish}
-              className="grid grid-cols-1 lg:grid-cols-3 gap-8"
+              className="kx-compose-layout"
             >
 
               {/* =====================================================
                   MAIN EDITOR
               ====================================================== */}
-              <div className="lg:col-span-2 space-y-6">
+              <div className="kx-compose-main space-y-6">
+
+                {/* Cover */}
+                    <div className="mb-6 rounded-xl border border-slate-200 bg-slate-50 p-5">
+                      <label className="block mb-2 kx-classic-label">
+                        Cover image URL
+                      </label>
+
+                      <input
+                        type="url"
+                        value={coverImageUrl}
+                        onChange={e =>
+                          setCoverImageUrl(e.target.value)
+                        }
+                        placeholder="Paste image URL"
+                        className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-xs text-slate-800 outline-none focus:border-[#2b7a78] focus:ring-4 focus:ring-[#def2f1]"
+                      />
+
+                      {coverImageUrl && (
+                        <div className="mt-3">
+                          <img
+                            src={coverImageUrl}
+                            alt="Cover preview"
+                            className="kx-compose-cover-preview"
+                            onError={e => {
+                              e.currentTarget.style.display = 'none';
+                            }}
+                          />
+                        </div>
+                      )}
+                    </div>
+
+                    
 
                 {/* Title */}
                 <div>
-                  <label className="block text-sm font-semibold text-slate-800 mb-2">
+                  <label className="block mb-2 kx-classic-label">
                     {contentType === 'ARTICLE'
                       ? 'Article title'
                       : 'Event name'}
@@ -554,7 +586,7 @@ export const AuthorDashboardPage = () => {
                         ? 'Write a clear and engaging title'
                         : 'Enter the event name'
                     }
-                    className="w-full rounded-xl border border-slate-300 bg-white px-4 py-3.5 text-base font-medium text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-blue-500 focus:ring-4 focus:ring-blue-50"
+                    className="w-full rounded-xl border border-slate-300 bg-white px-4 py-3.5 text-2xl font-medium text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-[#2b7a78] focus:ring-4 focus:ring-[#def2f1] kx-classic-title"
                     required
                   />
 
@@ -567,7 +599,7 @@ export const AuthorDashboardPage = () => {
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
 
                   <div>
-                    <label className="block text-sm font-semibold text-slate-800 mb-2">
+                    <label className="block mb-2 kx-classic-label">
                       Category
                       <span className="text-rose-500"> *</span>
                     </label>
@@ -578,7 +610,7 @@ export const AuthorDashboardPage = () => {
                         setSelectedCatId(e.target.value);
                         setSelectedSubCatName('');
                       }}
-                      className="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm text-slate-800 outline-none focus:border-blue-500 focus:ring-4 focus:ring-blue-50 cursor-pointer"
+                      className="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm text-slate-800 outline-none focus:border-[#2b7a78] focus:ring-4 focus:ring-[#def2f1] cursor-pointer"
                       required
                     >
                       <option value="">
@@ -594,7 +626,7 @@ export const AuthorDashboardPage = () => {
                   </div>
 
                   <div>
-                    <label className="block text-sm font-semibold text-slate-800 mb-2">
+                    <label className="block mb-2 kx-classic-label">
                       Subtopic
                       <span className="text-rose-500"> *</span>
                     </label>
@@ -605,7 +637,7 @@ export const AuthorDashboardPage = () => {
                         setSelectedSubCatName(e.target.value)
                       }
                       disabled={!selectedCatId}
-                      className="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm text-slate-800 outline-none focus:border-blue-500 focus:ring-4 focus:ring-blue-50 cursor-pointer disabled:bg-slate-50 disabled:text-slate-400"
+                      className="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm text-slate-800 outline-none focus:border-[#2b7a78] focus:ring-4 focus:ring-[#def2f1] cursor-pointer disabled:bg-slate-50 disabled:text-slate-400"
                       required
                     >
                       <option value="">
@@ -631,7 +663,7 @@ export const AuthorDashboardPage = () => {
 
                 {/* Summary */}
                 <div>
-                  <label className="block text-sm font-semibold text-slate-800 mb-2">
+                  <label className="block mb-2 kx-classic-label">
                     Short summary
                   </label>
 
@@ -640,14 +672,14 @@ export const AuthorDashboardPage = () => {
                     onChange={e => setSummary(e.target.value)}
                     rows="3"
                     placeholder="Give readers a short introduction to this content..."
-                    className="w-full resize-none rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm text-slate-800 outline-none focus:border-blue-500 focus:ring-4 focus:ring-blue-50"
+                    className="w-full resize-none rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm text-slate-800 outline-none focus:border-[#2b7a78] focus:ring-4 focus:ring-[#def2f1]"
                   />
                 </div>
 
                 {/* Content */}
                 <div>
                   <div className="flex items-center justify-between mb-2">
-                    <label className="text-sm font-semibold text-slate-800">
+                    <label className="kx-classic-label">
                       {contentType === 'ARTICLE'
                         ? 'Article content'
                         : 'Description'}
@@ -670,7 +702,7 @@ export const AuthorDashboardPage = () => {
                         ? 'Start writing your article here...'
                         : 'Add more information about the event...'
                     }
-                    className="w-full resize-y rounded-xl border border-slate-300 bg-white px-4 py-4 text-sm leading-7 text-slate-800 outline-none focus:border-blue-500 focus:ring-4 focus:ring-blue-50 font-sans"
+                    className="w-full resize-y rounded-xl border border-slate-300 bg-white px-4 py-4 text-slate-800 outline-none focus:border-[#2b7a78] focus:ring-4 focus:ring-[#def2f1] kx-body-input"
                     required={contentType === 'ARTICLE'}
                   />
                 </div>
@@ -680,7 +712,7 @@ export const AuthorDashboardPage = () => {
               {/* =====================================================
                   PUBLISH SETTINGS
               ====================================================== */}
-              <aside className="lg:col-span-1">
+              <aside className="kx-compose-side">
 
                 <div className="lg:sticky lg:top-6 space-y-5">
 
@@ -689,39 +721,9 @@ export const AuthorDashboardPage = () => {
                     <div className="flex items-center gap-2 mb-5">
                       <ImageIcon size={17} className="text-slate-600" />
 
-                      <h3 className="text-sm font-bold text-slate-900">
+                      <h3 className="text-sm font-bold text-slate-900 kx-page-title-classic">
                         Publishing details
                       </h3>
-                    </div>
-
-                    {/* Cover */}
-                    <div className="mb-5">
-                      <label className="block text-xs font-semibold uppercase tracking-wide text-slate-600 mb-2">
-                        Cover image
-                      </label>
-
-                      <input
-                        type="url"
-                        value={coverImageUrl}
-                        onChange={e =>
-                          setCoverImageUrl(e.target.value)
-                        }
-                        placeholder="Paste image URL"
-                        className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-xs text-slate-800 outline-none focus:border-blue-500 focus:ring-4 focus:ring-blue-50"
-                      />
-
-                      {coverImageUrl && (
-                        <div className="mt-3 overflow-hidden rounded-lg border border-slate-200 bg-white">
-                          <img
-                            src={coverImageUrl}
-                            alt="Cover preview"
-                            className="h-32 w-full object-cover"
-                            onError={e => {
-                              e.currentTarget.style.display = 'none';
-                            }}
-                          />
-                        </div>
-                      )}
                     </div>
 
                     {/* Event details */}
@@ -740,7 +742,7 @@ export const AuthorDashboardPage = () => {
                             onChange={e =>
                               setEventDate(e.target.value)
                             }
-                            className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm outline-none focus:border-blue-500 focus:ring-4 focus:ring-blue-50"
+                            className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm outline-none focus:border-[#2b7a78] focus:ring-4 focus:ring-[#def2f1]"
                             required
                           />
                         </div>
@@ -758,7 +760,7 @@ export const AuthorDashboardPage = () => {
                               setEventTime(e.target.value)
                             }
                             placeholder="09:00 AM"
-                            className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm outline-none focus:border-blue-500 focus:ring-4 focus:ring-blue-50"
+                            className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm outline-none focus:border-[#2b7a78] focus:ring-4 focus:ring-[#def2f1]"
                           />
                         </div>
 
@@ -775,7 +777,7 @@ export const AuthorDashboardPage = () => {
                               setLocation(e.target.value)
                             }
                             placeholder="Event venue"
-                            className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm outline-none focus:border-blue-500 focus:ring-4 focus:ring-blue-50"
+                            className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm outline-none focus:border-[#2b7a78] focus:ring-4 focus:ring-[#def2f1]"
                             required
                           />
                         </div>
@@ -792,7 +794,7 @@ export const AuthorDashboardPage = () => {
                               setRegistrationUrl(e.target.value)
                             }
                             placeholder="https://..."
-                            className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm outline-none focus:border-blue-500 focus:ring-4 focus:ring-blue-50"
+                            className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm outline-none focus:border-[#2b7a78] focus:ring-4 focus:ring-[#def2f1]"
                           />
                         </div>
 
@@ -812,7 +814,7 @@ export const AuthorDashboardPage = () => {
                     <button
                       type="submit"
                       disabled={isPublishing}
-                      className="w-full inline-flex items-center justify-center gap-2 rounded-lg bg-slate-900 px-4 py-3 text-sm font-semibold text-white hover:bg-blue-700 transition disabled:opacity-60 disabled:cursor-not-allowed"
+                      className="w-full inline-flex items-center justify-center gap-2 rounded-lg bg-[#17252a] px-4 py-3 text-sm font-semibold text-white hover:bg-[#1f5f5d] transition disabled:opacity-60 disabled:cursor-not-allowed"
                     >
                       {isPublishing ? (
                         <>
@@ -1023,7 +1025,7 @@ export const AuthorDashboardPage = () => {
 
                 <button
                   onClick={() => setActiveTab('create')}
-                  className="mt-5 inline-flex items-center gap-2 rounded-lg bg-slate-900 px-4 py-2.5 text-xs font-semibold text-white hover:bg-blue-700 transition"
+                  className="mt-5 inline-flex items-center gap-2 rounded-lg bg-[#17252a] px-4 py-2.5 text-xs font-semibold text-white hover:bg-[#1f5f5d] transition"
                 >
                   <PlusCircle size={14} />
                   Write an Article
@@ -1139,7 +1141,7 @@ export const AuthorDashboardPage = () => {
 
                 <button
                   onClick={() => setActiveTab('create')}
-                  className="mt-5 inline-flex items-center gap-2 rounded-lg bg-slate-900 px-4 py-2.5 text-xs font-semibold text-white hover:bg-blue-700 transition"
+                  className="mt-5 inline-flex items-center gap-2 rounded-lg bg-[#17252a] px-4 py-2.5 text-xs font-semibold text-white hover:bg-[#1f5f5d] transition"
                 >
                   <PlusCircle size={14} />
                   Create Event

@@ -23,15 +23,17 @@ export const SpeedMonogram = ({ size = 22, className = '' }) => {
         </linearGradient>
       </defs>
 
-      {/* Speed Motion Lines */}
-      <path d="M 6 30 L 22 30 L 16 38 L 0 38 Z" fill="url(#keryxWingGrad)" opacity="0.7" />
-      <path d="M 2 48 L 20 48 L 14 56 L -4 56 Z" fill="url(#keryxWingGrad)" opacity="0.9" />
-      <path d="M 8 66 L 24 66 L 18 74 L 2 74 Z" fill="url(#keryxWingGrad)" opacity="0.6" />
-
-      {/* Stylized Monogram "K" */}
-      <path d="M 28 16 L 46 16 L 32 84 L 14 84 Z" fill="url(#keryxSpeedGrad)" />
-      <path d="M 44 48 L 74 16 L 98 16 L 60 54 Z" fill="url(#keryxSpeedGrad)" />
-      <path d="M 52 44 L 88 84 L 66 84 L 38 52 Z" fill="url(#keryxWingGrad)" />
+      {/* Stylized Monogram "K" (outline) */}
+      <path
+        d="M 28 16 L 46 16 L 34 50 L 74 16 L 98 16 L 58 52 L 92 84 L 68 84 L 38 56 L 32 84 L 14 84 Z"
+        stroke="url(#keryxSpeedGrad)"
+        strokeWidth="4.5"
+        strokeLinejoin="round"
+        fill="none"
+      />
+      <path d="M 10 34 L 24 34" stroke="url(#keryxWingGrad)" strokeWidth="3.5" strokeLinecap="round" />
+      <path d="M 6 52 L 22 52" stroke="url(#keryxWingGrad)" strokeWidth="3.5" strokeLinecap="round" />
+      <path d="M 12 70 L 24 70" stroke="url(#keryxWingGrad)" strokeWidth="3.5" strokeLinecap="round" />
     </svg>
   );
 };
