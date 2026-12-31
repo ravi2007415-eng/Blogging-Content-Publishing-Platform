@@ -5,7 +5,8 @@ import { CategoryContext } from '../context/CategoryContext';
 import { blogApi } from '../api/blogApi';
 import { bookmarkApi } from '../api/bookmarkApi';
 import { BlogCard } from '../components/BlogCard';
-import { Bookmark, Layers, Sparkles, Loader2 } from 'lucide-react';
+import { UserAvatar } from '../components/UserAvatar';
+import { Bookmark, Layers, Sparkles, Loader2, User } from 'lucide-react';
 
 const FOLLOWED_KEY = 'keryx_followed_categories';
 
@@ -106,15 +107,9 @@ export const UserDashboardPage = () => {
       <div className="bg-white border border-slate-200 rounded-2xl p-6 lg:p-8 shadow-sm">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-4">
-            <img
-              src={user?.avatarUrl || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=300&q=80'}
-              alt={displayName}
-              className="w-16 h-16 rounded-full object-cover border-2 border-slate-200"
-              onError={(e) => {
-                e.target.onerror = null;
-                e.target.src = 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=300&q=80';
-              }}
-            />
+            <Link to="/profile" aria-label="Open your profile">
+              <UserAvatar src={user?.avatarUrl} name={displayName} size={64} alt="" />
+            </Link>
             <div>
               <span className="badge badge-primary text-xs mb-1">{user?.role || 'ROLE_USER'}</span>
               <h1 className="text-2xl font-extrabold text-slate-900">{displayName}</h1>
@@ -122,6 +117,10 @@ export const UserDashboardPage = () => {
             </div>
           </div>
           <div className="flex flex-wrap gap-2">
+            <Link to="/profile" className="btn btn-outline text-xs inline-flex items-center gap-1.5">
+              <User size={14} />
+              <span>Profile</span>
+            </Link>
             <Link to="/bookmarks" className="btn btn-outline text-xs inline-flex items-center gap-1.5">
               <Bookmark size={14} />
               <span>Bookmarks ({bookmarks.length})</span>

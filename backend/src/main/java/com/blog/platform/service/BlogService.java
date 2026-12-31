@@ -15,6 +15,7 @@ public interface BlogService {
     BlogResponse updateBlog(Long id, BlogRequest request, String currentUsername);
     void deleteBlog(Long id, String currentUsername);
     List<BlogResponse> getBlogsByAuthor(String username);
+    List<BlogResponse> getPublishedBlogsByAuthor(String username);
     Page<BlogResponse> getBlogsByCategory(String categorySlug, Pageable pageable);
     Page<BlogResponse> getBlogsByTag(String tagSlug, Pageable pageable);
     Page<BlogResponse> searchBlogs(String query, Pageable pageable);

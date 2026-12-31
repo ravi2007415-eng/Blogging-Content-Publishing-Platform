@@ -5,9 +5,10 @@ import { formatDate, calculateReadTime } from '../utils/helpers';
 import { AuthContext } from '../context/AuthContext';
 import { blogApi } from '../api/blogApi';
 import { bookmarkApi } from '../api/bookmarkApi';
+import { UserAvatar } from './UserAvatar';
 
 export const BlogCard = ({ blog, onToggleLike, onToggleBookmark }) => {
-  const { isAuthenticated } = useContext(AuthContext);
+  const { isAuthenticated, user } = useContext(AuthContext);
   const navigate = useNavigate();
   const [liked, setLiked] = useState(blog.isLiked || false);
   const [likesCount, setLikesCount] = useState(blog.likesCount || 0);
@@ -67,7 +68,14 @@ export const BlogCard = ({ blog, onToggleLike, onToggleBookmark }) => {
 
   const imageUrl = blog.coverImageUrl || blog.coverImage;
   const hasImage = Boolean(imageUrl) && !imgError;
-  const authorName = blog.author?.fullName || blog.author?.name || blog.author?.username || 'Keryx Editorial';
+  const author = blog.author || {};
+  const isLiveAuthor = Boolean(user?.username && author.username && user.username === author.username);
+  const authorName = (isLiveAuthor
+    ? (user.fullName || user.username)
+    : (author.fullName || author.name || author.username)) || 'Keryx Editorial';
+  const authorAvatar = isLiveAuthor ? user.avatarUrl : author.avatarUrl;
+  const authorUsername = isLiveAuthor ? user.username : author.username;
+  const authorLink = authorUsername ? `/u/${encodeURIComponent(authorUsername)}` : null;
   const blogUrl = `/blog/${blog.slug || blog.id}`;
   const categoryLabel = blog.category
     ? `${blog.category.name}${blog.subCategoryName && blog.subCategoryName !== 'General' ? ` / ${blog.subCategoryName}` : ''}`
@@ -101,22 +109,27 @@ export const BlogCard = ({ blog, onToggleLike, onToggleBookmark }) => {
         {blog.summary && <p className="kx-story-summary">{blog.summary}</p>}
 
         <div className="kx-story-meta">
-          <div className="kx-story-author">
-            <img
-              src={blog.author?.avatarUrl || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=150&q=80'}
-              alt=""
-              className="kx-story-avatar"
-              loading="lazy"
-              onError={(e) => {
-                e.target.onerror = null;
-                e.target.src = 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=150&q=80';
-              }}
-            />
-            <div className="kx-story-author-text">
-              <span className="kx-story-author-name">{authorName}</span>
-              <span className="kx-story-date">{formatDate(blog.createdAt)}</span>
+          {authorLink ? (
+            <Link
+              to={authorLink}
+              className="kx-story-author kx-story-author--link"
+              title={`View ${authorName}'s profile`}
+            >
+              <UserAvatar src={authorAvatar} name={authorName} size={30} alt="" />
+              <span className="kx-story-author-text">
+                <span className="kx-story-author-name">{authorName}</span>
+                <span className="kx-story-date">{formatDate(blog.createdAt)}</span>
+              </span>
+            </Link>
+          ) : (
+            <div className="kx-story-author">
+              <UserAvatar src={authorAvatar} name={authorName} size={30} alt="" />
+              <div className="kx-story-author-text">
+                <span className="kx-story-author-name">{authorName}</span>
+                <span className="kx-story-date">{formatDate(blog.createdAt)}</span>
+              </div>
             </div>
-          </div>
+          )}
           <span className="kx-story-readtime">
             <Clock size={12} />
             {blog.readTime || calculateReadTime(blog.content)}

@@ -17,6 +17,7 @@ public interface BlogRepository extends JpaRepository<Blog, Long> {
     Optional<Blog> findBySlug(String slug);
     Page<Blog> findByStatus(BlogStatus status, Pageable pageable);
     List<Blog> findByAuthorId(Long authorId);
+    List<Blog> findByAuthorIdAndStatusOrderByCreatedAtDesc(Long authorId, BlogStatus status);
     Page<Blog> findByAuthorId(Long authorId, Pageable pageable);
     Page<Blog> findByCategoryIdAndStatus(Long categoryId, BlogStatus status, Pageable pageable);
     Page<Blog> findByCategorySlugAndStatus(String slug, BlogStatus status, Pageable pageable);

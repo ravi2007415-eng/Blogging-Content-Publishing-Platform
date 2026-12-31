@@ -12,6 +12,7 @@ import { NotificationProvider } from './context/NotificationContext';
 import App from './App';
 import './index.css';
 import './styles/pro.css';
+import './styles/profile.css';
 
 ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>

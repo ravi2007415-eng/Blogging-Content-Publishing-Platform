@@ -76,7 +76,7 @@ export const AuthLeftBanner = () => {
           <div className="flex items-center justify-between mb-2">
             <div className="flex items-center gap-2.5">
               <img 
-                src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=100&q=80" 
+                src="https://images.unsplash.com/photo-1521572267360-ee0c2909d518?auto=format&fit=crop&w=100&q=80" 
                 alt="Elena Vance" 
                 className="w-7 h-7 rounded-full object-cover border border-slate-200"
               />

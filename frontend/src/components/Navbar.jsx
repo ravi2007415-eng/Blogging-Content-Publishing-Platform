@@ -4,9 +4,10 @@ import { AuthContext } from '../context/AuthContext';
 import { CategoryContext } from '../context/CategoryContext';
 import { NotificationContext } from '../context/NotificationContext';
 import {
-  PenSquare, User, LogOut, Bell, Shield, ChevronDown, CheckCheck, Search, Menu, X
+  PenSquare, User, LogOut, Bell, Shield, ChevronDown, CheckCheck, Search, Menu, X, Bookmark
 } from 'lucide-react';
 import { SpeedMonogram } from './SpeedMonogram';
+import { UserAvatar } from './UserAvatar';
 
 export const Navbar = ({ searchQuery, setSearchQuery }) => {
   const { user, isAuthenticated, logout } = useContext(AuthContext);
@@ -92,7 +93,6 @@ export const Navbar = ({ searchQuery, setSearchQuery }) => {
 
   const isAdmin = user?.role === 'ROLE_ADMIN' || user?.email?.includes('admin');
   const displayName = user?.name || user?.fullName || user?.username || 'Reader';
-  const avatarInitial = displayName.trim().charAt(0).toUpperCase() || 'K';
   const onHome = location.pathname === '/' && !location.search;
   const onExplore = location.pathname.startsWith('/category') || location.pathname.startsWith('/explore');
 
@@ -105,11 +105,11 @@ export const Navbar = ({ searchQuery, setSearchQuery }) => {
           <Link
             to="/"
             className="kx-brand"
-            aria-label="Keryx home"
+            aria-label="Keryss home"
             onClick={() => { if (setSearchQuery) setSearchQuery(''); closeAll(); }}
           >
             <span className="kx-brand-mark"><SpeedMonogram size={18} /></span>
-            <span className="kx-brand-name">Keryx<span className="kx-brand-dot">.</span></span>
+            <span className="kx-brand-name">Keryss<span className="kx-brand-dot">.</span></span>
           </Link>
 
           <nav className="kx-nav" aria-label="Primary">
@@ -254,39 +254,45 @@ export const Navbar = ({ searchQuery, setSearchQuery }) => {
                   )}
                 </div>
 
-                <div className="kx-dropdown">
-                  <button
-                    type="button"
-                    className="kx-avatar-btn"
-                    aria-label="Account menu"
-                    aria-expanded={userDropdownOpen}
-                    onClick={() => {
-                      setUserDropdownOpen(!userDropdownOpen);
-                      setCatDropdownOpen(false);
-                      setNotifDrawerOpen(false);
-                    }}
-                  >
-                    {user?.avatarUrl ? (
-                      <img
-                        src={user.avatarUrl}
-                        alt={displayName}
-                        className="kx-avatar-img"
-                        onError={(e) => {
-                          e.target.onerror = null;
-                          e.target.src = 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=150&q=80';
-                        }}
-                      />
-                    ) : (
-                      <span className="kx-avatar-fallback" aria-hidden="true">{avatarInitial}</span>
-                    )}
-                  </button>
+                <div className="kx-dropdown kx-account-dropdown">
+                  <div className="kx-account-trigger">
+                    <Link
+                      to="/profile"
+                      className="kx-avatar-btn"
+                      aria-label="Open your profile"
+                      onClick={closeAll}
+                    >
+                      <UserAvatar src={user?.avatarUrl} name={displayName} size={34} alt="" />
+                    </Link>
+                    <button
+                      type="button"
+                      className="kx-account-caret"
+                      aria-label="Account menu"
+                      aria-expanded={userDropdownOpen}
+                      onClick={() => {
+                        setUserDropdownOpen(!userDropdownOpen);
+                        setCatDropdownOpen(false);
+                        setNotifDrawerOpen(false);
+                      }}
+                    >
+                      <ChevronDown size={14} className={`kx-chevron ${userDropdownOpen ? 'rotate' : ''}`} />
+                    </button>
+                  </div>
 
                   {userDropdownOpen && (
                     <div className="kx-popover kx-account-menu">
-                      <div className="kx-account-head">
-                        <span className="kx-account-name">{displayName}</span>
-                        <span className="kx-account-email">{user?.email || 'reader@keryx.dev'}</span>
-                      </div>
+                      <Link to="/profile" className="kx-account-head" onClick={() => setUserDropdownOpen(false)}>
+                        <UserAvatar src={user?.avatarUrl} name={displayName} size={40} alt="" />
+                        <span className="kx-account-head-text">
+                          <span className="kx-account-name">{displayName}</span>
+                          <span className="kx-account-email">
+                            {user?.username ? `@${user.username}` : (user?.email || 'reader@keryx.dev')}
+                          </span>
+                        </span>
+                      </Link>
+                      <Link to="/profile" className="kx-menu-item" onClick={() => setUserDropdownOpen(false)}>
+                        <User size={15} /> Profile
+                      </Link>
                       {isAdmin && (
                         <Link to="/admin" className="kx-menu-item" onClick={() => setUserDropdownOpen(false)}>
                           <Shield size={15} /> Admin Center
@@ -296,7 +302,7 @@ export const Navbar = ({ searchQuery, setSearchQuery }) => {
                         <PenSquare size={15} /> Author Studio
                       </Link>
                       <Link to="/user" className="kx-menu-item" onClick={() => setUserDropdownOpen(false)}>
-                        <User size={15} /> Reading List
+                        <Bookmark size={15} /> Reading List
                       </Link>
                       <button
                         type="button"
@@ -356,6 +362,7 @@ export const Navbar = ({ searchQuery, setSearchQuery }) => {
 
           {isAuthenticated ? (
             <div className="kx-mobile-links kx-mobile-links--bordered">
+              <Link to="/profile" className="kx-mobile-link" onClick={closeAll}>Profile</Link>
               <Link to="/write" className="kx-mobile-link" onClick={closeAll}>Write a story</Link>
               <Link to="/dashboard" className="kx-mobile-link" onClick={closeAll}>Author Studio</Link>
               <Link to="/user" className="kx-mobile-link" onClick={closeAll}>Reading List</Link>

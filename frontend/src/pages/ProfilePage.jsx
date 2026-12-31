@@ -1,276 +1,656 @@
-import React, { useContext, useState, useEffect, useCallback } from 'react';
+import React, { useContext, useState, useEffect, useCallback, useRef, useMemo } from 'react';
+import { Link, useParams } from 'react-router-dom';
 import { AuthContext } from '../context/AuthContext';
 import { blogApi } from '../api/blogApi';
 import { bookmarkApi } from '../api/bookmarkApi';
 import { authApi } from '../api/authApi';
 import { BlogCard } from '../components/BlogCard';
-import { Mail, PenSquare, Bookmark, ShieldCheck, Loader2, Pencil, CheckCircle2, AlertCircle, X } from 'lucide-react';
-import { Link } from 'react-router-dom';
+import { UserAvatar } from '../components/UserAvatar';
+import { formatJoinedDate, formatCount } from '../utils/helpers';
+import {
+  Mail, PenSquare, Bookmark, Loader2, Pencil, CheckCircle2, AlertCircle, X,
+  Camera, Trash2, Calendar, FileText,
+} from 'lucide-react';
 
-const DEFAULT_AVATAR = 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=300&q=80';
+const MAX_AVATAR_BYTES = 2 * 1024 * 1024;
+const ALLOWED_AVATAR_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
+const BIO_MAX = 150;
 
 export const ProfilePage = () => {
-  const { user, isAuthenticated, updateUser } = useContext(AuthContext);
-  const [activeTab, setActiveTab] = useState('published');
-  const [myBlogs, setMyBlogs] = useState([]);
-  const [bookmarkedBlogs, setBookmarkedBlogs] = useState([]);
+  const { username: routeUsername } = useParams();
+  const { user, isAuthenticated, loading: authLoading, updateUser } = useContext(AuthContext);
+
+  const hasRouteUsername = Boolean(routeUsername);
+  const ownUsername = user?.username || '';
+  const isSelf = Boolean(
+    isAuthenticated &&
+    user &&
+    (!hasRouteUsername || routeUsername.toLowerCase() === ownUsername.toLowerCase())
+  );
+  const requiresAuth = !hasRouteUsername && !authLoading && !isAuthenticated;
+  const profileUsername = isSelf ? ownUsername : routeUsername;
+
+  const [publicProfile, setPublicProfile] = useState(null);
+  const [blogs, setBlogs] = useState([]);
+  const [bookmarks, setBookmarks] = useState([]);
+  const [activeTab, setActiveTab] = useState('stories');
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState('');
+  const [profileMissing, setProfileMissing] = useState(false);
 
-  // Profile editing
   const [editing, setEditing] = useState(false);
   const [fullName, setFullName] = useState('');
   const [bio, setBio] = useState('');
-  const [avatarUrl, setAvatarUrl] = useState('');
+  const [pendingFile, setPendingFile] = useState(null);
+  const [previewUrl, setPreviewUrl] = useState('');
+  const [removePhoto, setRemovePhoto] = useState(false);
   const [saving, setSaving] = useState(false);
   const [saveMessage, setSaveMessage] = useState({ type: '', text: '' });
+  const [photoError, setPhotoError] = useState('');
+  const fileInputRef = useRef(null);
 
-  const displayName = user?.fullName || user?.name || user?.username || 'User';
+  const profile = isSelf ? user : publicProfile;
 
   useEffect(() => {
-    if (!user) return;
-    setFullName(user.fullName || user.name || '');
-    setBio(user.bio || '');
-    setAvatarUrl(user.avatarUrl || '');
-  }, [user]);
+    if (!previewUrl) return undefined;
+    return () => URL.revokeObjectURL(previewUrl);
+  }, [previewUrl]);
+
+  useEffect(() => {
+    setEditing(false);
+    setPendingFile(null);
+    setPreviewUrl('');
+    setRemovePhoto(false);
+    setPhotoError('');
+    setSaveMessage({ type: '', text: '' });
+    setActiveTab('stories');
+  }, [routeUsername]);
 
   const fetchData = useCallback(async () => {
-    if (!isAuthenticated) {
+    if (requiresAuth) {
       setLoading(false);
       return;
     }
+    if (!isSelf && !routeUsername) {
+      setLoading(false);
+      return;
+    }
+
     setLoading(true);
     setLoadError('');
-    const [blogsResult, bookmarksResult] = await Promise.allSettled([
-      blogApi.getMyBlogs(),
-      bookmarkApi.getMyBookmarks(),
-    ]);
+    setProfileMissing(false);
 
-    if (blogsResult.status === 'fulfilled') {
-      setMyBlogs(Array.isArray(blogsResult.value) ? blogsResult.value : []);
+    if (isSelf) {
+      const [blogsResult, bookmarksResult] = await Promise.allSettled([
+        blogApi.getMyBlogs(),
+        bookmarkApi.getMyBookmarks(),
+      ]);
+
+      if (blogsResult.status === 'fulfilled') {
+        setBlogs(Array.isArray(blogsResult.value) ? blogsResult.value : []);
+      } else {
+        setBlogs([]);
+        setLoadError(blogsResult.reason?.response?.data?.message || 'Failed to load your stories.');
+      }
+
+      if (bookmarksResult.status === 'fulfilled') {
+        setBookmarks(Array.isArray(bookmarksResult.value) ? bookmarksResult.value : []);
+      } else {
+        setBookmarks([]);
+      }
     } else {
-      setMyBlogs([]);
-      setLoadError(blogsResult.reason?.response?.data?.message || 'Failed to load your articles.');
+      setPublicProfile(null);
+      const [profileResult, blogsResult] = await Promise.allSettled([
+        authApi.getPublicProfile(routeUsername),
+        blogApi.getPublishedByAuthor(routeUsername),
+      ]);
+
+      if (profileResult.status === 'fulfilled') {
+        setPublicProfile(profileResult.value);
+      } else {
+        setPublicProfile(null);
+        setProfileMissing(profileResult.reason?.response?.status === 404);
+        setLoadError(profileResult.reason?.response?.data?.message || 'We could not load this profile.');
+      }
+
+      if (blogsResult.status === 'fulfilled') {
+        setBlogs(Array.isArray(blogsResult.value) ? blogsResult.value : []);
+      } else {
+        setBlogs([]);
+      }
     }
 
-    if (bookmarksResult.status === 'fulfilled') {
-      setBookmarkedBlogs(Array.isArray(bookmarksResult.value) ? bookmarksResult.value : []);
-    } else {
-      setBookmarkedBlogs([]);
-    }
     setLoading(false);
-  }, [isAuthenticated]);
+  }, [isSelf, requiresAuth, routeUsername]);
 
   useEffect(() => {
     fetchData();
   }, [fetchData]);
 
+  const publishedStories = useMemo(() => {
+    if (!isSelf) return blogs;
+    return blogs.filter((b) => !b.status || b.status === 'PUBLISHED');
+  }, [blogs, isSelf]);
+
+  const totalViews = useMemo(
+    () => publishedStories.reduce((sum, b) => sum + (Number(b.viewsCount) || 0), 0),
+    [publishedStories]
+  );
+  const totalLikes = useMemo(
+    () => publishedStories.reduce((sum, b) => sum + (Number(b.likesCount) || 0), 0),
+    [publishedStories]
+  );
+
+  const clearPendingPhoto = () => {
+    setPendingFile(null);
+    setPreviewUrl('');
+    setRemovePhoto(false);
+    setPhotoError('');
+    if (fileInputRef.current) fileInputRef.current.value = '';
+  };
+
+  const resetEditState = () => {
+    setEditing(false);
+    clearPendingPhoto();
+  };
+
+  const startEditing = (openPicker = false) => {
+    if (!profile) return;
+    setFullName(profile.fullName || profile.name || '');
+    setBio(profile.bio || '');
+    clearPendingPhoto();
+    setSaveMessage({ type: '', text: '' });
+    setEditing(true);
+    if (openPicker && fileInputRef.current) {
+      fileInputRef.current.click();
+    }
+  };
+
+  const handleFileChange = (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setPhotoError('');
+    setSaveMessage({ type: '', text: '' });
+
+    if (!ALLOWED_AVATAR_TYPES.includes(file.type)) {
+      setPhotoError('Please choose a JPG, PNG or WEBP photo.');
+      e.target.value = '';
+      return;
+    }
+    if (file.size > MAX_AVATAR_BYTES) {
+      setPhotoError('That photo is larger than 2 MB. Please choose a smaller one.');
+      e.target.value = '';
+      return;
+    }
+
+    setPendingFile(file);
+    setPreviewUrl(URL.createObjectURL(file));
+    setRemovePhoto(false);
+  };
+
+  const handleRemovePhoto = () => {
+    setPendingFile(null);
+    setPreviewUrl('');
+    setRemovePhoto(true);
+    setPhotoError('');
+    if (fileInputRef.current) fileInputRef.current.value = '';
+  };
+
   const handleSaveProfile = async (e) => {
     e.preventDefault();
     if (saving) return;
-    if (!fullName.trim()) {
+
+    const cleanName = fullName.trim().replace(/\s+/g, ' ');
+    const cleanBio = bio.trim();
+
+    if (!cleanName) {
       setSaveMessage({ type: 'error', text: 'Full name is required.' });
       return;
     }
+    if (cleanBio.length > BIO_MAX) {
+      setSaveMessage({ type: 'error', text: `Bio must be ${BIO_MAX} characters or fewer.` });
+      return;
+    }
+
+    const currentName = (user?.fullName || user?.name || '').trim();
+    const currentBio = (user?.bio || '').trim();
+    const nameChanged = cleanName !== currentName;
+    const bioChanged = cleanBio !== currentBio;
+
+    if (!pendingFile && !removePhoto && !nameChanged && !bioChanged) {
+      resetEditState();
+      return;
+    }
+
     setSaving(true);
     setSaveMessage({ type: '', text: '' });
+
     try {
-      const updated = await authApi.updateProfile({
-        fullName: fullName.trim(),
-        bio,
-        avatarUrl,
-      });
-      if (updateUser) updateUser(updated);
-      setEditing(false);
-      setSaveMessage({ type: 'success', text: 'Profile updated successfully.' });
+      if (pendingFile) {
+        const uploaded = await authApi.uploadProfileAvatar(pendingFile);
+        updateUser(uploaded);
+      } else if (removePhoto) {
+        const removed = await authApi.removeProfileAvatar();
+        updateUser(removed);
+      }
+
+      if (nameChanged || bioChanged) {
+        const updated = await authApi.updateProfile({ fullName: cleanName, bio: cleanBio });
+        updateUser(updated);
+      }
+
+      resetEditState();
+      setSaveMessage({ type: 'success', text: 'Profile updated. Your changes are live.' });
     } catch (err) {
       setSaveMessage({
         type: 'error',
-        text: err.response?.data?.message || 'Failed to update profile. Please try again.',
+        text: err.response?.data?.message || err.response?.data?.error || 'Could not update your profile. Please try again.',
       });
     } finally {
       setSaving(false);
     }
   };
 
-  if (!isAuthenticated) {
+  if (requiresAuth) {
     return (
-      <div className="profile-page-container">
-        <div className="bg-white border border-slate-200 rounded-2xl p-10 text-center shadow-sm">
-          <h2 className="text-xl font-bold text-slate-900">Sign in to view your profile</h2>
-          <p className="text-sm text-slate-500 mt-1">Manage your articles, bookmarks, and public author details.</p>
-          <Link to="/login" className="btn btn-primary mt-5 inline-flex">Go to Login</Link>
+      <div className="kx-profile-page">
+        <div className="kx-profile-gate">
+          <span className="kx-profile-gate-mark"><UserAvatar name="Keryss" size={42} alt="" /></span>
+          <h1>Sign in to view your profile</h1>
+          <p>Edit your photo and bio, and keep your stories and saved reads in one place.</p>
+          <div className="kx-profile-gate-actions">
+            <Link to="/login" className="kx-btn kx-btn-primary">Go to Login</Link>
+            <Link to="/register" className="kx-btn kx-btn-secondary">Create account</Link>
+          </div>
         </div>
       </div>
     );
   }
 
-  const renderedList = activeTab === 'published' ? myBlogs : bookmarkedBlogs;
-
-  return (
-    <div className="profile-page-container space-y-6">
-      {/* Profile Header Banner */}
-      <div className="bg-white border border-slate-200 rounded-2xl p-6 lg:p-8 shadow-sm flex flex-wrap justify-between items-start gap-6">
-        <div className="flex items-center gap-5">
-          <img
-            src={user?.avatarUrl || DEFAULT_AVATAR}
-            alt={displayName}
-            className="w-20 h-20 rounded-full object-cover border-2 border-slate-200 shadow-xs"
-            onError={(e) => {
-              e.target.onerror = null;
-              e.target.src = DEFAULT_AVATAR;
-            }}
-          />
-          <div className="space-y-1">
-            <h1 className="text-2xl font-extrabold text-slate-900">{displayName}</h1>
-            <p className="text-sm text-slate-500 flex items-center gap-1.5">
-              <Mail size={14} className="text-blue-600" /> {user?.email}
-            </p>
-            {user?.username && (
-              <p className="text-xs text-slate-400">@{user.username}</p>
-            )}
-            {user?.bio && (
-              <p className="text-sm text-slate-600 max-w-xl pt-1">{user.bio}</p>
-            )}
-            <div className="pt-1">
-              <span className="badge badge-primary inline-flex items-center gap-1 text-xs">
-                <ShieldCheck size={13} />
-                <span>{user?.role || 'ROLE_USER'}</span>
-              </span>
-            </div>
-          </div>
-        </div>
-
-        <div className="flex flex-wrap gap-3">
-          <button
-            type="button"
-            onClick={() => {
-              setEditing((v) => !v);
-              setSaveMessage({ type: '', text: '' });
-            }}
-            className="btn btn-secondary inline-flex items-center gap-2"
-          >
-            {editing ? <X size={16} /> : <Pencil size={16} />}
-            <span>{editing ? 'Cancel' : 'Edit Profile'}</span>
-          </button>
-          <Link to="/write" className="btn btn-primary inline-flex items-center gap-2">
-            <PenSquare size={16} />
-            <span>Write New Story</span>
-          </Link>
+  if ((authLoading && !hasRouteUsername) || (loading && !profile && !profileMissing)) {
+    return (
+      <div className="kx-profile-page">
+        <div className="kx-profile-loading" role="status">
+          <Loader2 size={22} className="animate-spin" />
+          <span>Loading profile...</span>
         </div>
       </div>
+    );
+  }
 
-      {/* Inline edit form */}
-      {editing && (
-        <form onSubmit={handleSaveProfile} className="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm space-y-4">
-          <h3 className="text-base font-bold text-slate-900">Edit Profile</h3>
-          {saveMessage.text && (
-            <div
-              className={`px-4 py-2.5 rounded-lg text-xs font-medium border ${
-                saveMessage.type === 'error'
-                  ? 'bg-rose-50 border-rose-200 text-rose-700'
-                  : 'bg-emerald-50 border-emerald-200 text-emerald-700'
-              }`}
+  if (!profile) {
+    return (
+      <div className="kx-profile-page">
+        <div className="kx-profile-gate">
+          <span className="kx-profile-gate-mark">
+            {profileMissing ? <AlertCircle size={26} /> : <Loader2 size={26} />}
+          </span>
+          <h1>{profileMissing ? 'Profile not found' : 'Could not load profile'}</h1>
+          <p>
+            {profileMissing
+              ? `We could not find an account for @${routeUsername || 'this user'}.`
+              : (loadError || 'Please try again in a moment.')}
+          </p>
+          <div className="kx-profile-gate-actions">
+            {!profileMissing && (
+              <button type="button" className="kx-btn kx-btn-primary" onClick={fetchData}>
+                Try again
+              </button>
+            )}
+            <Link to="/explore" className="kx-btn kx-btn-secondary">Explore stories</Link>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  const displayName = profile.fullName || profile.name || profile.username || 'Reader';
+  const bioText = (profile.bio || '').trim();
+  const joined = formatJoinedDate(profile.createdAt);
+  const storyCount = publishedStories.length;
+  const editPhotoSrc = previewUrl || (removePhoto ? '' : profile.avatarUrl);
+  const renderedList = activeTab === 'saved' ? bookmarks : blogs;
+  const storiesError = activeTab === 'stories' && isSelf && loadError && blogs.length === 0;
+
+  return (
+    <div className="kx-profile-page">
+      <input
+        ref={fileInputRef}
+        type="file"
+        accept="image/jpeg,image/png,image/webp"
+        className="kx-profile-file-input"
+        onChange={handleFileChange}
+        tabIndex={-1}
+        aria-hidden="true"
+      />
+
+      <header className="kx-profile-card">
+        <div className="kx-profile-top">
+          <div className="kx-profile-photo-col">
+            <div className="kx-profile-photo-ring">
+              <UserAvatar
+                src={profile.avatarUrl}
+                name={displayName}
+                size={144}
+                className="kx-profile-photo"
+                alt={`${displayName}'s profile photo`}
+              />
+            </div>
+            {isSelf && (
+              <button
+                type="button"
+                className="kx-profile-photo-btn"
+                onClick={() => startEditing(true)}
+                aria-label="Change profile photo"
+                title="Change profile photo"
+              >
+                <Camera size={16} />
+              </button>
+            )}
+          </div>
+
+          <div className="kx-profile-main">
+            <div className="kx-profile-head">
+              <h1 className="kx-profile-username">@{profile.username || 'user'}</h1>
+              <div className="kx-profile-actions">
+                {isSelf ? (
+                  <>
+                    <button
+                      type="button"
+                      className="kx-btn kx-btn-secondary kx-profile-btn"
+                      onClick={() => startEditing(false)}
+                    >
+                      <Pencil size={15} />
+                      <span>Edit profile</span>
+                    </button>
+                    <Link to="/write" className="kx-btn kx-btn-primary kx-profile-btn">
+                      <PenSquare size={15} />
+                      <span>Write a story</span>
+                    </Link>
+                  </>
+                ) : (
+                  <Link to="/explore" className="kx-btn kx-btn-secondary kx-profile-btn">
+                    Explore stories
+                  </Link>
+                )}
+              </div>
+            </div>
+
+            <div className="kx-profile-stats" aria-label="Profile stats">
+              <div className="kx-profile-stat">
+                <strong>{formatCount(storyCount)}</strong>
+                <span>stories</span>
+              </div>
+              <div className="kx-profile-stat">
+                <strong>{formatCount(totalViews)}</strong>
+                <span>views</span>
+              </div>
+              <div className="kx-profile-stat">
+                <strong>{formatCount(totalLikes)}</strong>
+                <span>likes</span>
+              </div>
+            </div>
+          </div>
+
+          <div className="kx-profile-bio">
+            <p className="kx-profile-fullname">{displayName}</p>
+            {bioText ? (
+              <p className="kx-profile-bio-text">{bioText}</p>
+            ) : (
+              <p className="kx-profile-bio-text kx-profile-bio-text--empty">
+                {isSelf
+                  ? 'No bio yet. Tap Edit profile to add one.'
+                  : 'This writer has not added a bio yet.'}
+              </p>
+            )}
+            <div className="kx-profile-meta">
+              {joined && (
+                <span>
+                  <Calendar size={13} />
+                  Joined {joined}
+                </span>
+              )}
+              {isSelf && profile.email && (
+                <span>
+                  <Mail size={13} />
+                  {profile.email}
+                </span>
+              )}
+            </div>
+          </div>
+        </div>
+      </header>
+
+      {saveMessage.text && (
+        <div
+          className={`kx-profile-notice kx-profile-notice--${saveMessage.type}`}
+          role={saveMessage.type === 'error' ? 'alert' : 'status'}
+        >
+          {saveMessage.type === 'error' ? <AlertCircle size={16} /> : <CheckCircle2 size={16} />}
+          <span>{saveMessage.text}</span>
+          <button
+            type="button"
+            className="kx-profile-notice-close"
+            onClick={() => setSaveMessage({ type: '', text: '' })}
+            aria-label="Dismiss message"
+          >
+            <X size={14} />
+          </button>
+        </div>
+      )}
+
+      {isSelf && editing && (
+        <form className="kx-profile-edit" onSubmit={handleSaveProfile} noValidate>
+          <div className="kx-profile-edit-head">
+            <div>
+              <h2>Edit profile</h2>
+              <p>Update your photo and the public details readers see next to your stories.</p>
+            </div>
+            <button
+              type="button"
+              className="kx-profile-icon-close"
+              onClick={() => {
+                resetEditState();
+                setSaveMessage({ type: '', text: '' });
+              }}
+              aria-label="Close editor"
+              disabled={saving}
             >
-              {saveMessage.text}
+              <X size={18} />
+            </button>
+          </div>
+
+          <div className="kx-profile-edit-grid">
+            <div className="kx-profile-edit-photo">
+              <div className="kx-profile-edit-preview">
+                <UserAvatar
+                  src={editPhotoSrc}
+                  name={displayName || fullName || profile.username}
+                  size={112}
+                  alt="Profile photo preview"
+                />
+              </div>
+              <div className="kx-profile-edit-photo-actions">
+                <button
+                  type="button"
+                  className="kx-btn kx-btn-secondary kx-btn-sm"
+                  onClick={() => fileInputRef.current?.click()}
+                  disabled={saving}
+                >
+                  <Camera size={14} />
+                  <span>{editPhotoSrc ? 'Change photo' : 'Add photo'}</span>
+                </button>
+                {editPhotoSrc && (
+                  <button
+                    type="button"
+                    className="kx-profile-remove-btn"
+                    onClick={handleRemovePhoto}
+                    disabled={saving}
+                  >
+                    <Trash2 size={14} />
+                    <span>Remove</span>
+                  </button>
+                )}
+              </div>
+              <p className="kx-profile-hint">JPG, PNG or WEBP. Up to 2 MB.</p>
+              {photoError && (
+                <p className="kx-profile-field-error" role="alert">{photoError}</p>
+              )}
+              {pendingFile && !photoError && (
+                <p className="kx-profile-hint kx-profile-hint--selected">
+                  Selected: {pendingFile.name}
+                </p>
+              )}
             </div>
-          )}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div>
-              <label className="form-label" htmlFor="profile-fullname">Full Name</label>
-              <input
-                id="profile-fullname"
-                type="text"
-                className="input-field"
-                value={fullName}
-                onChange={(e) => setFullName(e.target.value)}
-                required
-              />
-            </div>
-            <div>
-              <label className="form-label" htmlFor="profile-avatar">Avatar Image URL</label>
-              <input
-                id="profile-avatar"
-                type="url"
-                className="input-field"
-                placeholder="https://..."
-                value={avatarUrl}
-                onChange={(e) => setAvatarUrl(e.target.value)}
-              />
+
+            <div className="kx-profile-edit-fields">
+              <div className="kx-profile-field">
+                <label htmlFor="profile-fullname">Full name</label>
+                <input
+                  id="profile-fullname"
+                  type="text"
+                  className="kx-profile-input"
+                  value={fullName}
+                  onChange={(e) => setFullName(e.target.value)}
+                  maxLength={80}
+                  placeholder="Your name"
+                  autoComplete="name"
+                  required
+                />
+              </div>
+
+              <div className="kx-profile-field">
+                <div className="kx-profile-field-label-row">
+                  <label htmlFor="profile-bio">Bio</label>
+                  <span className={`kx-profile-counter ${bio.length > BIO_MAX ? 'is-over' : ''}`}>
+                    {bio.length}/{BIO_MAX}
+                  </span>
+                </div>
+                <textarea
+                  id="profile-bio"
+                  rows="4"
+                  className="kx-profile-input kx-profile-textarea"
+                  value={bio}
+                  onChange={(e) => setBio(e.target.value)}
+                  maxLength={BIO_MAX}
+                  placeholder="What do you write about? Add a short bio readers will see on your profile."
+                />
+              </div>
+
+              <div className="kx-profile-edit-row">
+                <div className="kx-profile-field">
+                  <label htmlFor="profile-username">Username</label>
+                  <input
+                    id="profile-username"
+                    type="text"
+                    className="kx-profile-input"
+                    value={`@${profile.username || ''}`}
+                    readOnly
+                    disabled
+                  />
+                </div>
+                {profile.email && (
+                  <div className="kx-profile-field">
+                    <label htmlFor="profile-email">Email</label>
+                    <input
+                      id="profile-email"
+                      type="email"
+                      className="kx-profile-input"
+                      value={profile.email}
+                      readOnly
+                      disabled
+                    />
+                  </div>
+                )}
+              </div>
+              <p className="kx-profile-hint">
+                Your username stays the same on every story. Email is only visible to you.
+              </p>
             </div>
           </div>
-          <div>
-            <label className="form-label" htmlFor="profile-bio">Short Bio</label>
-            <textarea
-              id="profile-bio"
-              rows="3"
-              className="input-field"
-              placeholder="Tell readers a little about yourself..."
-              value={bio}
-              onChange={(e) => setBio(e.target.value)}
-            />
-          </div>
-          <div className="flex justify-end gap-3">
-            <button type="button" className="btn btn-secondary" onClick={() => setEditing(false)} disabled={saving}>
+
+          <div className="kx-profile-edit-footer">
+            <button
+              type="button"
+              className="kx-btn kx-btn-secondary"
+              onClick={() => {
+                resetEditState();
+                setSaveMessage({ type: '', text: '' });
+              }}
+              disabled={saving}
+            >
               Cancel
             </button>
-            <button type="submit" className="btn btn-primary inline-flex items-center gap-2" disabled={saving}>
-              {saving && <Loader2 size={15} className="animate-spin" />}
-              <span>{saving ? 'Saving...' : 'Save Changes'}</span>
+            <button type="submit" className="kx-btn kx-btn-primary" disabled={saving}>
+              {saving ? <Loader2 size={15} className="animate-spin" /> : <CheckCircle2 size={15} />}
+              <span>{saving ? 'Saving...' : 'Save changes'}</span>
             </button>
           </div>
         </form>
       )}
 
-      {saveMessage.text && !editing && (
-        <div
-          className={`px-4 py-2.5 rounded-lg text-xs font-medium border flex items-center gap-2 ${
-            saveMessage.type === 'error'
-              ? 'bg-rose-50 border-rose-200 text-rose-700'
-              : 'bg-emerald-50 border-emerald-200 text-emerald-700'
-          }`}
-        >
-          {saveMessage.type === 'error' ? <AlertCircle size={15} /> : <CheckCircle2 size={15} />}
-          <span>{saveMessage.text}</span>
-        </div>
-      )}
-
-      {/* Tabs */}
-      <div className="flex gap-3 border-b border-slate-200 pb-3">
+      <nav className="kx-profile-tabs" aria-label="Profile content">
         <button
-          className={`pill-btn text-xs inline-flex items-center gap-1.5 ${activeTab === 'published' ? 'active' : ''}`}
-          onClick={() => setActiveTab('published')}
+          type="button"
+          className={`kx-profile-tab ${activeTab === 'stories' ? 'is-active' : ''}`}
+          onClick={() => setActiveTab('stories')}
         >
-          <PenSquare size={14} />
-          <span>My Articles ({myBlogs.length})</span>
+          <FileText size={15} />
+          <span>{isSelf ? `My stories (${blogs.length})` : `Stories (${blogs.length})`}</span>
         </button>
+        {isSelf && (
+          <button
+            type="button"
+            className={`kx-profile-tab ${activeTab === 'saved' ? 'is-active' : ''}`}
+            onClick={() => setActiveTab('saved')}
+          >
+            <Bookmark size={15} />
+            <span>Saved ({bookmarks.length})</span>
+          </button>
+        )}
+      </nav>
 
-        <button
-          className={`pill-btn text-xs inline-flex items-center gap-1.5 ${activeTab === 'bookmarks' ? 'active' : ''}`}
-          onClick={() => setActiveTab('bookmarks')}
-        >
-          <Bookmark size={14} />
-          <span>Bookmarks ({bookmarkedBlogs.length})</span>
-        </button>
-      </div>
-
-      {/* Tab Content */}
-      <section>
+      <section className="kx-profile-content" aria-live="polite">
         {loading ? (
-          <div className="py-12 flex items-center justify-center gap-2 text-sm text-slate-500">
-            <Loader2 size={18} className="animate-spin text-blue-600" />
-            <span>Loading your content...</span>
+          <div className="kx-profile-loading">
+            <Loader2 size={20} className="animate-spin" />
+            <span>Loading {activeTab === 'saved' ? 'saved stories' : 'stories'}...</span>
           </div>
-        ) : activeTab === 'published' && loadError ? (
-          <div className="bg-rose-50 border border-rose-200 rounded-xl p-6 text-center text-sm text-rose-700">
-            {loadError}
+        ) : storiesError ? (
+          <div className="kx-profile-empty">
+            <AlertCircle size={24} />
+            <h3>Could not load stories</h3>
+            <p>{loadError}</p>
+            <button type="button" className="kx-btn kx-btn-primary" onClick={fetchData}>
+              Try again
+            </button>
           </div>
         ) : renderedList.length === 0 ? (
-          <div className="bg-white border border-slate-200 rounded-xl p-10 text-center text-sm text-slate-500">
-            {activeTab === 'published'
-              ? 'You have not published any articles yet.'
-              : 'No bookmarks yet. Bookmark articles to read them later.'}
-          </div>
+          activeTab === 'saved' ? (
+            <div className="kx-profile-empty">
+              <Bookmark size={24} />
+              <h3>Nothing saved yet</h3>
+              <p>Tap the bookmark icon on any story to keep it here for later.</p>
+              <Link to="/explore" className="kx-btn kx-btn-primary">Explore stories</Link>
+            </div>
+          ) : isSelf ? (
+            <div className="kx-profile-empty">
+              <FileText size={24} />
+              <h3>No stories yet</h3>
+              <p>Your published and draft stories will appear here once you start writing.</p>
+              <Link to="/write" className="kx-btn kx-btn-primary">
+                <PenSquare size={15} />
+                <span>Write your first story</span>
+              </Link>
+            </div>
+          ) : (
+            <div className="kx-profile-empty">
+              <FileText size={24} />
+              <h3>No stories published yet</h3>
+              <p>{displayName} has not published anything yet. Check back soon.</p>
+              <Link to="/explore" className="kx-btn kx-btn-primary">Explore other stories</Link>
+            </div>
+          )
         ) : (
           <div className="blogs-grid">
             {renderedList.map((blog) => (

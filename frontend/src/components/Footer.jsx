@@ -8,9 +8,9 @@ export const Footer = () => {
       <div className="kx-container">
         <div className="kx-footer-grid">
           <div className="kx-footer-brand">
-            <Link to="/" className="kx-footer-logo" aria-label="Keryx home">
+            <Link to="/" className="kx-footer-logo" aria-label="Keryss home">
               <span className="kx-footer-mark"><SpeedMonogram size={18} /></span>
-              <span className="kx-footer-name">Keryx<span>.</span></span>
+              <span className="kx-footer-name">Keryss<span>.</span></span>
             </Link>
             <p className="kx-footer-tagline">Ideas worth publishing. Stories worth reading.</p>
             <p className="kx-footer-about">

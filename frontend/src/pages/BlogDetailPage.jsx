@@ -4,13 +4,14 @@ import { blogApi } from '../api/blogApi';
 import { bookmarkApi } from '../api/bookmarkApi';
 import { AuthContext } from '../context/AuthContext';
 import { CommentSection } from '../components/CommentSection';
+import { UserAvatar } from '../components/UserAvatar';
 import { formatDate, calculateReadTime } from '../utils/helpers';
 import { ArrowLeft, Clock, Heart, Bookmark, Share2, Tag, Check, Calendar, Image as ImageIcon, Loader2 } from 'lucide-react';
 
 export const BlogDetailPage = () => {
   const { idOrSlug } = useParams();
   const navigate = useNavigate();
-  const { isAuthenticated } = useContext(AuthContext);
+  const { isAuthenticated, user } = useContext(AuthContext);
   const [blog, setBlog] = useState(null);
   const [loading, setLoading] = useState(true);
 
@@ -105,7 +106,15 @@ export const BlogDetailPage = () => {
   }
 
   const imageUrl = blog.coverImageUrl || blog.coverImage;
-  const authorName = blog.author?.fullName || blog.author?.name || blog.author?.username || 'Technical Writer';
+  const author = blog.author || {};
+  const isLiveAuthor = Boolean(user?.username && author.username && user.username === author.username);
+  const authorName = (isLiveAuthor
+    ? (user.fullName || user.username)
+    : (author.fullName || author.name || author.username)) || 'Technical Writer';
+  const authorAvatar = isLiveAuthor ? user.avatarUrl : author.avatarUrl;
+  const authorBio = isLiveAuthor ? user.bio : author.bio;
+  const authorUsername = isLiveAuthor ? user.username : author.username;
+  const authorLink = authorUsername ? `/u/${encodeURIComponent(authorUsername)}` : null;
 
   const handleLike = async () => {
     if (!isAuthenticated) {
@@ -177,21 +186,27 @@ export const BlogDetailPage = () => {
         <h1 className="detail-title">{blog.title}</h1>
 
         <div className="detail-author-row">
-          <div className="author-meta-large">
-            <img
-              src={blog.author?.avatarUrl || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=300&q=80'}
-              alt={authorName}
-              className="author-avatar-lg"
-              onError={(e) => {
-                e.target.onerror = null;
-                e.target.src = 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=300&q=80';
-              }}
-            />
-            <div>
-              <h4 className="author-name-lg">{authorName}</h4>
-              <p className="author-bio">{blog.author?.bio || 'Building future tech systems.'}</p>
+          {authorLink ? (
+            <Link
+              to={authorLink}
+              className="author-meta-large author-meta-link"
+              title={`View ${authorName}'s profile`}
+            >
+              <UserAvatar src={authorAvatar} name={authorName} size={46} alt="" />
+              <span className="author-meta-text">
+                <span className="author-name-lg">{authorName}</span>
+                <span className="author-bio">{authorBio || (isLiveAuthor ? 'Add a bio from your profile.' : 'Writer and contributor on Keryx.')}</span>
+              </span>
+            </Link>
+          ) : (
+            <div className="author-meta-large">
+              <UserAvatar src={authorAvatar} name={authorName} size={46} alt="" />
+              <div className="author-meta-text">
+                <h4 className="author-name-lg">{authorName}</h4>
+                <p className="author-bio">{authorBio || (isLiveAuthor ? 'Add a bio from your profile.' : 'Writer and contributor on Keryx.')}</p>
+              </div>
             </div>
-          </div>
+          )}
 
           <div className="meta-stats-column">
             <span className="meta-item">

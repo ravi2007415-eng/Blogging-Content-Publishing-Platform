@@ -34,4 +34,18 @@ export const authApi = {
     const res = await axiosInstance.put('/users/profile', profileData);
     return res.data;
   },
+  uploadProfileAvatar: async (file) => {
+    const formData = new FormData();
+    formData.append('file', file);
+    const res = await axiosInstance.post('/users/profile/avatar', formData);
+    return res.data;
+  },
+  removeProfileAvatar: async () => {
+    const res = await axiosInstance.delete('/users/profile/avatar');
+    return res.data;
+  },
+  getPublicProfile: async (username) => {
+    const res = await axiosInstance.get(`/users/username/${encodeURIComponent(username)}`);
+    return res.data;
+  },
 };

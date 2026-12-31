@@ -72,5 +72,10 @@ public class BlogController {
     public ResponseEntity<List<BlogResponse>> getMyBlogs(Authentication authentication) {
         return ResponseEntity.ok(blogService.getBlogsByAuthor(authentication.getName()));
     }
+
+    @GetMapping("/author/{username}")
+    public ResponseEntity<List<BlogResponse>> getPublishedBlogsByAuthor(@PathVariable String username) {
+        return ResponseEntity.ok(blogService.getPublishedBlogsByAuthor(username));
+    }
 }
 

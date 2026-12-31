@@ -261,6 +261,14 @@ public class BlogServiceImpl implements BlogService {
     }
 
     @Override
+    public List<BlogResponse> getPublishedBlogsByAuthor(String username) {
+        User author = userRepository.findByUsername(username)
+                .orElseThrow(() -> new ResourceNotFoundException("Author not found: " + username));
+        return blogRepository.findByAuthorIdAndStatusOrderByCreatedAtDesc(author.getId(), BlogStatus.PUBLISHED)
+                .stream().map(this::mapToBlogResponse).collect(Collectors.toList());
+    }
+
+    @Override
     public Page<BlogResponse> getBlogsByCategory(String categorySlug, Pageable pageable) {
         return blogRepository.findByCategorySlugAndStatus(categorySlug, BlogStatus.PUBLISHED, pageable).map(this::mapToBlogResponse);
     }

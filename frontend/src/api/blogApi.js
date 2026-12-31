@@ -29,6 +29,10 @@ export const blogApi = {
     const res = await axiosInstance.get('/blogs/my-blogs');
     return res.data;
   },
+  getPublishedByAuthor: async (username) => {
+    const res = await axiosInstance.get(`/blogs/author/${encodeURIComponent(username)}`);
+    return res.data;
+  },
   searchBlogs: async (query, page = 0) => {
     const res = await axiosInstance.get(`/search?q=${encodeURIComponent(query)}&page=${page}`);
     return res.data;

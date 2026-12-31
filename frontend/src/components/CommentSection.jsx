@@ -4,8 +4,7 @@ import { AuthContext } from '../context/AuthContext';
 import { commentApi } from '../api/commentApi';
 import { formatDate } from '../utils/helpers';
 import { MessageSquare, Send, User, Trash2, Loader2 } from 'lucide-react';
-
-const DEFAULT_AVATAR = 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=150&q=80';
+import { UserAvatar } from './UserAvatar';
 
 export const CommentSection = ({ blogId, onCountChange }) => {
   const { user, isAuthenticated } = useContext(AuthContext);
@@ -95,14 +94,11 @@ export const CommentSection = ({ blogId, onCountChange }) => {
       <form onSubmit={handleSubmit} className="comment-form">
         <div className="form-avatar">
           {isAuthenticated ? (
-            <img
-              src={user?.avatarUrl || DEFAULT_AVATAR}
-              alt="User Avatar"
-              className="avatar-img"
-              onError={(e) => {
-                e.target.onerror = null;
-                e.target.src = DEFAULT_AVATAR;
-              }}
+            <UserAvatar
+              src={user?.avatarUrl}
+              name={user?.fullName || user?.username || 'Reader'}
+              size={40}
+              alt=""
             />
           ) : (
             <div className="avatar-placeholder"><User size={18} /></div>
@@ -156,38 +152,60 @@ export const CommentSection = ({ blogId, onCountChange }) => {
         </div>
       ) : (
         <div className="comments-list">
-          {comments.map((comment) => (
-            <div key={comment.id} className="comment-card glass-card">
-              <img
-                src={comment.authorAvatar || DEFAULT_AVATAR}
-                alt={comment.authorName || 'Reader'}
-                className="comment-avatar"
-                onError={(e) => {
-                  e.target.onerror = null;
-                  e.target.src = DEFAULT_AVATAR;
-                }}
-              />
-              <div className="comment-body">
-                <div className="comment-meta">
-                  <span className="comment-author">{comment.authorName || comment.authorUsername || 'Reader'}</span>
-                  <span className="comment-date">{formatDate(comment.createdAt)}</span>
+          {comments.map((comment) => {
+            const isLiveAuthor = Boolean(
+              user?.username && comment.authorUsername && comment.authorUsername === user.username
+            );
+            const commenterName = (isLiveAuthor
+              ? (user.fullName || user.username)
+              : (comment.authorName || comment.authorUsername)) || 'Reader';
+            const commenterAvatar = isLiveAuthor ? user.avatarUrl : comment.authorAvatar;
+            const commenterUsername = isLiveAuthor ? user.username : comment.authorUsername;
+            const commenterLink = commenterUsername
+              ? `/u/${encodeURIComponent(commenterUsername)}`
+              : null;
+
+            return (
+              <div key={comment.id} className="comment-card glass-card">
+                {commenterLink ? (
+                  <Link
+                    to={commenterLink}
+                    className="comment-avatar-link"
+                    aria-label={`View ${commenterName}'s profile`}
+                  >
+                    <UserAvatar src={commenterAvatar} name={commenterName} size={36} alt="" />
+                  </Link>
+                ) : (
+                  <UserAvatar src={commenterAvatar} name={commenterName} size={36} alt="" />
+                )}
+                <div className="comment-body">
+                  <div className="comment-meta">
+                    {commenterLink ? (
+                      <Link to={commenterLink} className="comment-author comment-author-link">
+                        {commenterName}
+                      </Link>
+                    ) : (
+                      <span className="comment-author">{commenterName}</span>
+                    )}
+                    <span className="comment-date">{formatDate(comment.createdAt)}</span>
+                  </div>
+                  <p className="comment-content">{comment.content}</p>
                 </div>
-                <p className="comment-content">{comment.content}</p>
+                {canDelete(comment) && (
+                  <button
+                    type="button"
+                    onClick={() => handleDelete(comment.id)}
+                    disabled={deletingId === comment.id}
+                    className="ml-auto p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition disabled:opacity-50"
+                    title="Delete comment"
+                    aria-label="Delete comment"
+                  >
+                    {deletingId === comment.id ? <Loader2 size={14} className="animate-spin" /> : <Trash2 size={14} />}
+                  </button>
+                )}
               </div>
-              {canDelete(comment) && (
-                <button
-                  type="button"
-                  onClick={() => handleDelete(comment.id)}
-                  disabled={deletingId === comment.id}
-                  className="ml-auto p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition disabled:opacity-50"
-                  title="Delete comment"
-                  aria-label="Delete comment"
-                >
-                  {deletingId === comment.id ? <Loader2 size={14} className="animate-spin" /> : <Trash2 size={14} />}
-                </button>
-              )}
-            </div>
-          ))}
+            );
+          })}
         </div>
       )}
     </section>

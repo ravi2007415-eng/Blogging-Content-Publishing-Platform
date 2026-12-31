@@ -46,6 +46,7 @@ export default function App() {
           <Route path="/login" element={<LoginPage />} />
           <Route path="/register" element={<RegisterPage />} />
           <Route path="/profile" element={<ProfilePage />} />
+          <Route path="/u/:username" element={<ProfilePage />} />
           <Route path="/bookmarks" element={<UserDashboardPage />} />
         </Routes>
       </main>
